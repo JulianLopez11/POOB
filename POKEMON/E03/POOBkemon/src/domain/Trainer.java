@@ -154,6 +154,14 @@ public class Trainer {
         return alivePokemons;
     }
 
+    /**
+     * Establece el inventario del entrenador
+     *
+     * @param inventory Nuevo inventario
+     */
+    public void setInventory(Inventory inventory) {
+        this.inventory = inventory;
+    }
 
     public Movement decide(Pokemon pokemon){
         return null;

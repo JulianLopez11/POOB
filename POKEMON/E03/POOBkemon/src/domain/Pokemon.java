@@ -354,6 +354,17 @@ public class Pokemon implements Serializable {
         // Copiar los movimientos no es necesario ya que se asignarán nuevos
         return copy;
     }
+
+    /**
+     * Elimina todos los movimientos actuales del Pokémon
+     */
+    public void clearMovements() {
+        if (movements != null) {
+            movements.clear();
+        } else {
+            movements = new ArrayList<>(4);
+        }
+    }
     
     //-------------------ToString-------------------
     @Override
