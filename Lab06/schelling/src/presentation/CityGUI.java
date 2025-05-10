@@ -127,17 +127,27 @@ public class CityGUI extends JFrame{
         int result = fileChooser.showOpenDialog(this);
         if (result == JFileChooser.APPROVE_OPTION) {
             File selectedFile = fileChooser.getSelectedFile();
-            City loadedCity = theCity.open01(selectedFile);
-            if (loadedCity != null) {
-                theCity = loadedCity;
-                photo.repaint();
+            try {
+                City loadedCity = theCity.open01(selectedFile);
+                if (loadedCity != null) {
+                    theCity = loadedCity;
+                    JOptionPane.showMessageDialog(this, "File opened successfully", "Success", JOptionPane.INFORMATION_MESSAGE);
+                    photo.repaint();
+                }
+            }catch (CityException e){
+                JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
     private void optionSave(){
         File file = new File("");
-        theCity.save01(file);
+        try {
+            theCity.save01(file);
+            JOptionPane.showMessageDialog(this, "File saved successfully", "Success", JOptionPane.INFORMATION_MESSAGE);
+        }catch (CityException e){
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
 
     }
 
@@ -147,16 +157,17 @@ public class CityGUI extends JFrame{
         if (result == JFileChooser.APPROVE_OPTION) {
             File selectedFile = fileChooser.getSelectedFile();
             try {
-                theCity.import00(selectedFile);
+                theCity.import03(selectedFile);
+                JOptionPane.showMessageDialog(this, "File imported successfully", "Success", JOptionPane.INFORMATION_MESSAGE);
                 photo.repaint();
             } catch (Exception e) {
-                e.printStackTrace();
+                JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
 
     private void optionExport(){
-            theCity.export00(new File("analizandoComportamiento2.txt"));
+            theCity.export03(new File("analizandoComportamiento2.txt"));
     }
 
     private void optionNew(){

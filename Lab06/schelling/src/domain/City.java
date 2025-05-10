@@ -344,38 +344,82 @@ public class City implements Serializable {
         }
     }
     //-------------------------------02-----------------------
-    public void import02(File file) throws CityException {
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+    public void import02(File fileName) throws CityException {
+        if(fileName == null) {
+            throw new CityException(CityException.FILE_NOT_FOUND + ": File cannot be null");
+        }
+        StringBuilder errorLog = new StringBuilder();
+        int errorLine = 0;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
             String line;
             while ((line = reader.readLine()) != null) {
+                errorLine++;
+                line = line.trim();
+                if (line.trim().isEmpty()) continue;
+
                 String[] parts = line.trim().split(" ");
-                if (parts.length != 3) continue;
-                String type = parts[0];
-                int row = Integer.parseInt(parts[1]);
-                int col = Integer.parseInt(parts[2]);
-                Item item = null;
-                if ("Person".equals(type)) {
-                    item = new Person(this, row, col);
-                } else if ("Walker".equals(type)) {
-                    item = new Walker(this, row, col);
-                } else if ("Light".equals(type)) {
-                    item = new Light(this, row, col);
-                } else if ("Katalan".equals(type)) {
-                    item = new Katalan(this, row, col);
-                } else if ("Identifier".equals(type)) {
-                    item = new Identifier(this, row, col);
-                } else if ("Schelling".equals(type)) {
-                    item = new Schelling(this, row, col);
-                } else {
-                    throw new CityException("Tipo desconocido: " + type);
+
+                if (parts.length != 3){
+                    String errorMessage = String.format("Error in line %d: invalid format '%s'%n", errorLine, line);
+                    errorLog.append(errorMessage);
+                    throw new CityException(errorMessage);
                 }
-                if (item != null) {
+
+                String type = parts[0];
+
+                if(!isValidType(type)) {
+                    String errorMessage = String.format("Error in line %d: invalid type '%s'%n", errorLine, type);
+                    errorLog.append(errorMessage);
+                    throw new CityException(errorMessage);
+                }
+                int row, col;
+
+                try {
+                    row = Integer.parseInt(parts[1]);
+                    col = Integer.parseInt(parts[2]);
+                }catch (NumberFormatException e) {
+                    String errorMessage = String.format("Error in line %d: invalid number format '%s %s' '%n", errorLine, parts[1], parts[2]);
+                    errorLog.append(errorMessage);
+                    throw new CityException(errorMessage);
+                }
+
+                if(!inLocations(row, col)) {
+                    errorLog.append(String.format("Error in line %d: Coordinates out of bounds: row %d, column %d%n", errorLine, row, col));
+                    throw new CityException("Coordinates out of bounds: row " + row + ", column " + col);
+                }
+
+                if (locations[row][col] != null) {
+                    errorLog.append(String.format("Error in line %d: the position (%d, %d) is occupied%n", errorLine, row, col));
+                    throw new CityException("Position already occupied: row " + row + ", column " + col);
+                }
+
+                try{
+                    Item item = switch (type) {
+                        case "Person" -> new Person(this, row, col);
+                        case "Walker" -> new Walker(this, row, col);
+                        case "Katalan" -> new Katalan(this, row, col);
+                        case "Identifier" -> new Identifier(this, row, col);
+                        case "Schelling" -> new Schelling(this, row, col);
+                        case "Light" -> new Light(this, row, col);
+                        default -> throw new CityException("Unknown type: " + type);
+                    };
                     locations[row][col] = item;
+                } catch (NumberFormatException e) {
+                    errorLog.append(String.format("Error in line %d: %s%n", errorLine, e.getMessage()));
+                    throw new CityException("Invalid number format in line: " + line);
                 }
             }
         } catch (IOException | NumberFormatException e) {
-            throw new CityException("Error al importar el archivo " + file.getName());
+            throw new CityException(CityException.IMPORT_ERROR + ": " + fileName.getName());
         }
+    }
+
+    private boolean isValidType(String type) {
+        return switch (type){
+            case "Person", "Walker", "Katalan", "Identifier", "Schelling", "Light" -> true;
+            default -> false;
+        };
     }
     //Exportar Archivo 02
     public void export02(File file) throws CityException {
@@ -395,4 +439,89 @@ public class City implements Serializable {
             throw new CityException("No se pudo exportar el archivo: " + file.getName());
         }
     }
+
+    //-----------------------03 (BONO)-----------------------
+    public void import03(File fileName) throws CityException {
+        if(fileName == null) {
+            throw new CityException(CityException.FILE_NOT_FOUND + ": File cannot be null");
+        }
+        StringBuilder errorLog = new StringBuilder();
+        int errorLine = 0;
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                errorLine++;
+                line = line.trim();
+                if (line.trim().isEmpty()) continue;
+
+                String[] parts = line.trim().split(" ");
+
+                if (parts.length != 3){
+                    String errorMessage = String.format("Error in line %d: invalid format '%s'%n", errorLine, line);
+                    errorLog.append(errorMessage);
+                    throw new CityException(errorMessage);
+                }
+
+                String type = parts[0];
+                int row, col;
+
+                try {
+                    row = Integer.parseInt(parts[1]);
+                    col = Integer.parseInt(parts[2]);
+                }catch (NumberFormatException e) {
+                    String errorMessage = String.format("Error in line %d: invalid number format '%s %s' '%n", errorLine, parts[1], parts[2]);
+                    errorLog.append(errorMessage);
+                    throw new CityException(errorMessage);
+                }
+
+                if(!inLocations(row, col)) {
+                    errorLog.append(String.format("Error in line %d: Coordinates out of bounds: row %d, column %d%n", errorLine, row, col));
+                    throw new CityException("Coordinates out of bounds: row " + row + ", column " + col);
+                }
+
+                if (locations[row][col] != null) {
+                    errorLog.append(String.format("Error in line %d: the position (%d, %d) is occupied%n", errorLine, row, col));
+                    throw new CityException("Position already occupied: row " + row + ", column " + col);
+                }
+
+                try{
+                    Class<?> itemClass = Class.forName("domain." + type);
+                    Item item = (Item) itemClass.getDeclaredConstructor(City.class, int.class, int.class).newInstance(this, row, col);
+                    locations[row][col] = item;
+
+                } catch (ClassNotFoundException e) {
+                    errorLog.append(String.format("Error in line %d: %s%n", errorLine, e.getMessage()));
+                    throw new CityException("Invalid number format in line: " + line);
+                } catch (ReflectiveOperationException e) {
+                    String errorMessage = String.format("Error en línea %d: no se pudo crear objeto de tipo '%s'", errorLine, type);
+                    errorLog.append(errorMessage).append("\n");
+                    throw new CityException(errorMessage);
+                }
+            }
+        } catch (IOException | NumberFormatException e) {
+            throw new CityException(CityException.IMPORT_ERROR + ": " + fileName.getName());
+        }
+    }
+
+    public void export03(File file) throws CityException {
+        try (FileWriter writer = new FileWriter(file)) {
+            for (int r = 0; r < SIZE; r++) {
+                for (int c = 0; c < SIZE; c++) {
+                    Item item = locations[r][c];
+                    if (item != null) {
+                        String type = item.getClass().getSimpleName();
+                        writer.write(type + " " + r + " " + c + "\n");
+                    }else{
+                        throw new CityException("Error al exportar el archivo " + file.getName());
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new CityException("No se pudo exportar el archivo: " + file.getName());
+        }
+    }
+
+
+
 }
