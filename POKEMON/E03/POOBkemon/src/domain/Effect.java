@@ -27,5 +27,8 @@ public abstract class Effect implements Serializable {
         return name;
     }
 
+    public int getDuration(){
+        return times;
+    }
 
 }

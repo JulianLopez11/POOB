@@ -126,6 +126,20 @@ public class Pokemon implements Serializable {
         movimiento.doAttackTo(this, target);
     }
 
+    public void applyStatusEffects() throws POOBkemonException {
+        if (statusEffect != null) {
+            statusEffect.affectPokemon(this);
+        }
+    }
+
+    public void affectPokemonStatus() throws POOBkemonException {
+        if (attributeEffects != null) {
+            for (AttributeEffect effect : attributeEffects) {
+                effect.affectPokemon(this);
+            }
+        }
+    }
+
     /**
      * Incrementa una estadística específica del Pokémon
      * 

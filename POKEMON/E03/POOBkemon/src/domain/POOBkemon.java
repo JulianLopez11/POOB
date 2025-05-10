@@ -78,10 +78,6 @@ public class POOBkemon {
         pokedex.put(hooh.getName(), hooh);
         pokedex.put(mrmime.getName(),mrmime);
         pokedex.put(slaking.getName(),slaking);
-
-
-
-
     }
 
     public void defaultItems() {
@@ -98,26 +94,22 @@ public class POOBkemon {
 
     public void defaultMovements() {
         defaultMovementsMap.clear();
-        
-        // Crear efectos de estado
+        // Efectos de estado
         StatusEffect quemadoEffect = new StatusEffect("Quemado", "El Pokémon sufre daño por quemaduras cada turno.", 3, 10.0);
         StatusEffect atrapadoEffect = new StatusEffect("Atrapado", "El Pokémon no puede escapar.", 3, 5.0);
         StatusEffect congeladoEffect = new StatusEffect("Congelado", "El Pokémon está congelado y no puede atacar.", 2, 0.0);
         StatusEffect confusoEffect = new StatusEffect("Confuso", "El Pokémon está confundido y puede dañarse a sí mismo.", 3, 0.0);
         StatusEffect envenenadoEffect = new StatusEffect("Envenenado", "El Pokémon sufre daño por veneno cada turno.", 4, 12.0);
         StatusEffect paralizadoEffect = new StatusEffect("Paralizado", "El Pokémon puede quedar inmóvil.", 3, 0.0);
-        
         // Movimientos de tipo Especial sin efectos
         Movement lanzallamas = new StateMovement("Lanzallamas", "Un potente ataque con fuego que puede causar quemaduras.", 15, 90, 100, PokemonType.FUEGO, quemadoEffect, 0, 90);
         Movement hidrobomba = new Special("Hidrobomba", "Un poderoso chorro de agua a presión.", 5, 110, 80, PokemonType.AGUA, 0);
         Movement rayoSolar = new Special("Rayo Solar", "Un potente rayo que absorbe luz solar.", 10, 120, 100, PokemonType.PLANTA, 0);
-        
         // Movimientos físicos sin efectos
         Movement golpeAereo = new Physical("Golpe Aéreo", "Un ataque rápido desde el aire.", 15, 75, 95, PokemonType.VOLADOR, 0);
         Movement cuchillada = new Physical("Cuchillada", "Un ataque con garras afiladas.", 20, 70, 100, PokemonType.NORMAL, 0);
         Movement atizadorX = new Physical("Atizador-X", "Un ataque con descargas eléctricas.", 15, 80, 100, PokemonType.ELECTRICO, 0);
         Movement cola_hierro = new Physical("Cola Hierro", "Un golpe con cola metálica.", 15, 100, 75, PokemonType.ACERO, 0);
-        
         // Movimientos con efectos de estado
         Movement giroFuego = new StateMovement("Giro Fuego", "Rodea al enemigo con un remolino de fuego.", 15, 35, 85, PokemonType.FUEGO, atrapadoEffect, 0, 35);
         Movement rayo_hielo = new StateMovement("Rayo Hielo", "Un rayo gélido que puede congelar.", 10, 90, 100, PokemonType.HIELO, congeladoEffect, 0, 90);
