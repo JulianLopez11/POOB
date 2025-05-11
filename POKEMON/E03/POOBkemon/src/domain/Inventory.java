@@ -6,7 +6,7 @@ public class Inventory {
 
     private final int capacity = 10;
     private TreeMap<String,Pokemon> pokemons = new TreeMap<>();
-    private HashMap<Item,Integer> items = new HashMap<>();
+    private HashMap<String,Item> items = new HashMap<>();
 
     public Inventory() {
     }
@@ -20,7 +20,7 @@ public class Inventory {
 
     public void addItem(Item item){
         if(pokemons.size() + items.size() < capacity){
-            items.put(item, items.getOrDefault(item, 0) + 1);
+            items.put(item.getName(), item);
         }
     }
 
@@ -32,15 +32,10 @@ public class Inventory {
     }
 
 
-    public void removeItem(Item item){
-        if (!items.containsKey(item)) throw new POOBkemonException(POOBkemonException.INVALID_ITEM);
-        Integer count = items.get(item);
-        if (count <= 0) throw new POOBkemonException(POOBkemonException.INVALID_ITEM);
-        if (count == 1) {
-            items.remove(item);
-        } else {
-            items.put(item, count - 1);
-        }
+    public void removeItem(Item item) {
+        String itemName = item.getName();
+        if (!items.containsKey(itemName)) throw new POOBkemonException(POOBkemonException.INVALID_ITEM);
+        items.remove(itemName);
     }
 
     //--------------------USERS-------------------
@@ -60,7 +55,7 @@ public class Inventory {
      * Obtiene todos los ítems del inventario
      * @return Lista con todos los ítems
      */
-    public HashMap<Item,Integer> getItems() {
+    public HashMap<String,Item> getItems() {
         return items;
     }
 
@@ -89,7 +84,7 @@ public class Inventory {
     }
 
     public ArrayList<Pokemon> getAlivePokemons(Pokemon pok){
-        ArrayList<Pokemon> poke= new ArrayList<Pokemon> ();
+        ArrayList<Pokemon> poke= new ArrayList<Pokemon>();
         for(Pokemon p: pokemons.values()){
             if(p.isAlive() && !p.equals(pok)) poke.add(p);
         }

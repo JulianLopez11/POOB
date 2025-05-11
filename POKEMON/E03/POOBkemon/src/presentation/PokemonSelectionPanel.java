@@ -1,7 +1,5 @@
 package src.presentation;
 
-import src.domain.*;
-
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -16,13 +14,20 @@ import java.util.Map;
 
 /**
  * Panel para seleccionar los Pokémon y asignar movimientos por turnos.
- * @author Julian Lopez, David Puentes
+ * @author Julian Lopez, Juan Puentes
  * @version 7.0 (2025-05-07)
  */
 public class PokemonSelectionPanel extends JPanel {
+
+    //==========================================================================
+    // 1. DECLARACIÓN DE VARIABLES Y CONSTANTES
+    //==========================================================================
+
+    // Límites de selección
     private final int MIN_POKEMON = 1;
     private final int MAX_POKEMON = 6;
 
+    // Componentes de la interfaz
     private JPanel selectionGrid;
     private JScrollPane scrollPane;
     private JPanel controlPanel;
@@ -32,23 +37,29 @@ public class PokemonSelectionPanel extends JPanel {
     private JLabel instructionLabel;
     private JLabel selectionCountLabel;
 
+    // Datos de Pokémon y selección
     private List<JPanel> pokemonCards;
     private Map<String, JPanel> pokemonNameToCardMap;
     private List<String> selectedPlayerPokemons;
     private List<String> selectedOpponentPokemons;
     private boolean selectingPlayerPokemons = true;
+    private String player1Name = "Jugador 1";
+    private String player2Name = "Jugador 2";
     private POOBkemonGUI mainGUI;
 
+    // Recursos gráficos
     private Image backgroundImage;
+    private JPanel hoveredPanel = null;
 
-    // Colores mejorados para los bordes y efectos
+    // Colores para la interfaz
     private final Color PLAYER_SELECTION_COLOR = new Color(30, 144, 255);
     private final Color OPPONENT_SELECTION_COLOR = new Color(220, 20, 60);
     private final Color UNSELECTED_COLOR = new Color(255, 255, 255, 180);
     private final Color HOVER_COLOR = new Color(255, 215, 0, 180);
 
-    // Panel que está actualmente bajo el cursor
-    private JPanel hoveredPanel = null;
+    //==========================================================================
+    // 2. CONSTRUCTOR E INICIALIZACIÓN
+    //==========================================================================
 
     /**
      * Constructor para el panel de selección de Pokémon
@@ -59,6 +70,10 @@ public class PokemonSelectionPanel extends JPanel {
         prepareElements();
         prepareActions();
     }
+
+    //==========================================================================
+    // 3. CARGA DE RECURSOS GRÁFICOS
+    //==========================================================================
 
     /**
      * Intenta cargar la imagen de fondo desde varias ubicaciones posibles
@@ -115,6 +130,73 @@ public class PokemonSelectionPanel extends JPanel {
         g2d.dispose();
     }
 
+    /**
+     * Carga las tarjetas de Pokémon con imágenes GIF desde el directorio de recursos
+     */
+    private void loadPokemonCards() {
+        try {
+            // Obtener directorio de recursos
+            File resourcesDir = new File("resources/ataques");
+
+            if (!resourcesDir.exists() || !resourcesDir.isDirectory()) {
+                // Intentar otra ruta
+                resourcesDir = new File("POOBkemon/resources/ataques");
+                if (!resourcesDir.exists() || !resourcesDir.isDirectory()) {
+                    resourcesDir = new File("./resources/ataques");
+                    if (!resourcesDir.exists() || !resourcesDir.isDirectory()) {
+                        JLabel errorLabel = new JLabel("No se encontró el directorio de recursos", SwingConstants.CENTER);
+                        errorLabel.setForeground(Color.WHITE);
+                        selectionGrid.add(errorLabel);
+                        return;
+                    }
+                }
+            }
+
+            // Filtrar solo archivos GIF
+            File[] gifFiles = resourcesDir.listFiles((dir, name) ->
+                    name.toLowerCase().endsWith(".gif"));
+
+            if (gifFiles == null || gifFiles.length == 0) {
+                JLabel errorLabel = new JLabel("No se encontraron GIFs de Pokémon", SwingConstants.CENTER);
+                errorLabel.setForeground(Color.WHITE);
+                selectionGrid.add(errorLabel);
+                return;
+            }
+            // Crear tarjetas para cada imagen GIF de Pokémon
+            for (File file : gifFiles) {
+                String fileName = file.getName();
+
+                // Extraer el nombre del Pokémon del nombre del archivo
+                String pokemonName = file.getName().split("\\.")[0];
+
+                // Crear una tarjeta para este Pokémon
+                JPanel card = createPokemonCard(file, pokemonName);
+                pokemonCards.add(card);
+                pokemonNameToCardMap.put(pokemonName, card);
+
+                // Añadir la tarjeta a la cuadrícula
+                selectionGrid.add(card);
+            }
+
+            if (pokemonCards.isEmpty()) {
+                JLabel noImagesLabel = new JLabel("No se encontraron imágenes GIF de Pokémon", SwingConstants.CENTER);
+                noImagesLabel.setForeground(Color.WHITE);
+                selectionGrid.add(noImagesLabel);
+            }
+
+        } catch (Exception e) {
+            System.out.println("Error al cargar las imágenes de Pokémon: " + e.getMessage());
+            e.printStackTrace();
+
+            JLabel errorLabel = new JLabel("Error al cargar imágenes: " + e.getMessage(), SwingConstants.CENTER);
+            errorLabel.setForeground(Color.WHITE);
+            selectionGrid.add(errorLabel);
+        }
+    }
+
+    //==========================================================================
+    // 4. PREPARACIÓN DE LA INTERFAZ DE USUARIO
+    //==========================================================================
 
     /**
      * Prepara los elementos visuales del panel
@@ -212,12 +294,22 @@ public class PokemonSelectionPanel extends JPanel {
         controlPanel.add(cancelButton);
         controlPanel.add(goToMovements);
 
-
         add(controlPanel, BorderLayout.SOUTH);
 
         // Cargar las tarjetas de Pokémon
         loadPokemonCards();
     }
+
+    /**
+     * Prepara las acciones para los componentes interactivos
+     */
+    private void prepareActions() {
+        confirmButton.addActionListener(e -> confirmSelection());
+    }
+
+    //==========================================================================
+    // 5. COMPONENTES UI PERSONALIZADOS
+    //==========================================================================
 
     /**
      * Crea un botón con estilo personalizado
@@ -283,84 +375,6 @@ public class PokemonSelectionPanel extends JPanel {
         });
 
         return button;
-    }
-
-    /**
-     * Prepara las acciones para los componentes interactivos
-     */
-    private void prepareActions() {
-        confirmButton.addActionListener(e -> confirmSelection());
-    }
-
-    public void updateTrainerNames(String player1Name, String player2Name) {
-        if (selectingPlayerPokemons) {
-            instructionLabel.setText("Selecciona Pokémon para " + player1Name);
-        } else {
-            instructionLabel.setText("Selecciona Pokémon para " + player2Name);
-        }
-    }
-    /**
-     * Carga las tarjetas de Pokémon con imágenes GIF desde el directorio de recursos
-     */
-    private void loadPokemonCards() {
-        try {
-            // Obtener directorio de recursos
-            File resourcesDir = new File("resources/ataques");
-
-            if (!resourcesDir.exists() || !resourcesDir.isDirectory()) {
-                // Intentar otra ruta
-                resourcesDir = new File("POOBkemon/resources/ataques");
-                if (!resourcesDir.exists() || !resourcesDir.isDirectory()) {
-                    resourcesDir = new File("./resources/ataques");
-                    if (!resourcesDir.exists() || !resourcesDir.isDirectory()) {
-                        JLabel errorLabel = new JLabel("No se encontró el directorio de recursos", SwingConstants.CENTER);
-                        errorLabel.setForeground(Color.WHITE);
-                        selectionGrid.add(errorLabel);
-                        return;
-                    }
-                }
-            }
-
-            // Filtrar solo archivos GIF
-            File[] gifFiles = resourcesDir.listFiles((dir, name) ->
-                    name.toLowerCase().endsWith(".gif"));
-
-            if (gifFiles == null || gifFiles.length == 0) {
-                JLabel errorLabel = new JLabel("No se encontraron GIFs de Pokémon", SwingConstants.CENTER);
-                errorLabel.setForeground(Color.WHITE);
-                selectionGrid.add(errorLabel);
-                return;
-            }
-            // Crear tarjetas para cada imagen GIF de Pokémon
-            for (File file : gifFiles) {
-                String fileName = file.getName();
-
-                // Extraer el nombre del Pokémon del nombre del archivo
-                String pokemonName = file.getName().split("\\.")[0];
-
-                // Crear una tarjeta para este Pokémon
-                JPanel card = createPokemonCard(file, pokemonName);
-                pokemonCards.add(card);
-                pokemonNameToCardMap.put(pokemonName, card);
-
-                // Añadir la tarjeta a la cuadrícula
-                selectionGrid.add(card);
-            }
-
-            if (pokemonCards.isEmpty()) {
-                JLabel noImagesLabel = new JLabel("No se encontraron imágenes GIF de Pokémon", SwingConstants.CENTER);
-                noImagesLabel.setForeground(Color.WHITE);
-                selectionGrid.add(noImagesLabel);
-            }
-
-        } catch (Exception e) {
-            System.out.println("Error al cargar las imágenes de Pokémon: " + e.getMessage());
-            e.printStackTrace();
-
-            JLabel errorLabel = new JLabel("Error al cargar imágenes: " + e.getMessage(), SwingConstants.CENTER);
-            errorLabel.setForeground(Color.WHITE);
-            selectionGrid.add(errorLabel);
-        }
     }
 
     /**
@@ -517,6 +531,10 @@ public class PokemonSelectionPanel extends JPanel {
         return card;
     }
 
+    //==========================================================================
+    // 6. LÓGICA DE SELECCIÓN DE POKÉMON
+    //==========================================================================
+
     /**
      * Alterna la selección de un Pokémon
      * @param pokemonName Nombre del Pokémon
@@ -573,19 +591,16 @@ public class PokemonSelectionPanel extends JPanel {
             // Terminar selección del jugador, comenzar selección del oponente
             selectingPlayerPokemons = false;
 
-            // Update label with trainer name if available
-            if (mainGUI != null && mainGUI.getTrainer2() != null) {
-                instructionLabel.setText("Selecciona Pokémon para " + mainGUI.getTrainer2().getNombre());
-            } else {
-                instructionLabel.setText("Selecciona Pokémon para el Jugador 2");
-            }
+            // Update label with stored trainer name
+            instructionLabel.setText("Selecciona Pokémon para " + player2Name);
 
             // Desmarcar todas las tarjetas visualmente
             for (JPanel card : pokemonCards) {
                 card.repaint();
             }
-            // Resetear contador
-            selectionCountLabel.setText("Pokémon seleccionados: 0/" + MAX_POKEMON);
+
+            // Resetear contador con nombre del entrenador
+            selectionCountLabel.setText(player2Name + ": 0/" + MAX_POKEMON);
             confirmButton.setEnabled(false);
         } else {
             // Ambos jugadores han seleccionado Pokémon
@@ -593,11 +608,6 @@ public class PokemonSelectionPanel extends JPanel {
             goToMovements.setEnabled(true);
 
             // Mostrar mensaje informativo con nombres de entrenadores
-            String player1Name = mainGUI != null && mainGUI.getTrainer1() != null ?
-                    mainGUI.getTrainer1().getNombre() : "Jugador 1";
-            String player2Name = mainGUI != null && mainGUI.getTrainer2() != null ?
-                    mainGUI.getTrainer2().getNombre() : "Jugador 2";
-
             JOptionPane.showMessageDialog(this,
                     "¡Selección completada!\n\n" +
                             "Entrenador " + player1Name + ": " + selectedPlayerPokemons.size() + " Pokémon\n" +
@@ -605,6 +615,34 @@ public class PokemonSelectionPanel extends JPanel {
                             "Ahora puedes hacer clic en 'Elegir Movimientos' para asignar movimientos a tus Pokémon.",
                     "Selección completada", JOptionPane.INFORMATION_MESSAGE);
         }
+    }
+
+    //==========================================================================
+    // 7. GESTIÓN DE FLUJO DE INTERFAZ Y ESTADO
+    //==========================================================================
+
+    /**
+     * Actualiza los nombres de los entrenadores en la interfaz
+     */
+    public void updateTrainerNames(String player1Name, String player2Name) {
+        if (selectingPlayerPokemons) {
+            instructionLabel.setText("Selecciona Pokémon para " + player1Name);
+        } else {
+            instructionLabel.setText("Selecciona Pokémon para " + player2Name);
+        }
+
+        // Update selection count label to include trainer name
+        String currentTrainer = selectingPlayerPokemons ? player1Name : player2Name;
+        selectionCountLabel.setText(currentTrainer + ": " +
+                (selectingPlayerPokemons ? selectedPlayerPokemons.size() : selectedOpponentPokemons.size()) +
+                "/" + MAX_POKEMON);
+
+        // Store the names for later use
+        this.player1Name = player1Name;
+        this.player2Name = player2Name;
+
+        revalidate();
+        repaint();
     }
 
     /**
@@ -653,6 +691,7 @@ public class PokemonSelectionPanel extends JPanel {
         instructionLabel.setText("Selecciona de 1 a 6 Pokémon para el Jugador 1");
         selectionCountLabel.setText("Pokémon seleccionados: 0/" + MAX_POKEMON);
         confirmButton.setEnabled(false);
+        goToMovements.setEnabled(false);
     }
 
     /**
@@ -663,6 +702,37 @@ public class PokemonSelectionPanel extends JPanel {
             card.repaint();
         }
     }
+
+    //==========================================================================
+    // 8. RENDERIZADO Y MÉTODOS DE DIBUJO
+    //==========================================================================
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        // Dibujar la imagen de fondo
+        if (backgroundImage != null) {
+            g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+        } else {
+            // Si no hay imagen de fondo, dibujar un gradiente
+            Graphics2D g2d = (Graphics2D) g;
+            GradientPaint gradient = new GradientPaint(0, 0, new Color(41, 128, 185),
+                    getWidth(), getHeight(), new Color(44, 62, 80));
+            g2d.setPaint(gradient);
+            g2d.fillRect(0, 0, getWidth(), getHeight());
+        }
+    }
+
+    /**
+     * Fuerza el repintado del panel
+     */
+    public void forceRepaint() {
+        revalidate();
+        repaint();
+    }
+
+    //==========================================================================
+    // 9. GETTERS Y SETTERS
+    //==========================================================================
 
     /**
      * Devuelve la lista de Pokémon seleccionados por el jugador
@@ -680,33 +750,17 @@ public class PokemonSelectionPanel extends JPanel {
         return new ArrayList<>(selectedOpponentPokemons);
     }
 
-    //Repintar el panel
-    public void forceRepaint() {
-        revalidate();
-        repaint();
-    }
-
-    //Get Boton Movimientos
+    /**
+     * Obtiene el botón para ir a la selección de movimientos
+     */
     public JButton getGoToMovementsButton() {
         return goToMovements;
     }
-    //Get Boton Confirmar
+
+    /**
+     * Obtiene el botón para cancelar la selección
+     */
     public JButton getCancelButton(){
         return cancelButton;
-    }
-
-    @Override
-    protected void paintComponent(Graphics g) {
-        // Dibujar la imagen de fondo
-        if (backgroundImage != null) {
-            g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
-        } else {
-            // Si no hay imagen de fondo, dibujar un gradiente
-            Graphics2D g2d = (Graphics2D) g;
-            GradientPaint gradient = new GradientPaint(0, 0, new Color(41, 128, 185),
-                    getWidth(), getHeight(), new Color(44, 62, 80));
-            g2d.setPaint(gradient);
-            g2d.fillRect(0, 0, getWidth(), getHeight());
-        }
     }
 }

@@ -122,8 +122,9 @@ public class Pokemon implements Serializable {
     }
 
     //-------------------USER-------------------
-    public void useMovement(Movement movimiento, Pokemon target) {
-        movimiento.doAttackTo(this, target);
+    public int useMovement(Movement movimiento, Pokemon target) {
+        int damage = movimiento.doAttackTo(this, target);
+        return damage;
     }
 
     public void applyStatusEffects() throws POOBkemonException {
@@ -178,9 +179,7 @@ public class Pokemon implements Serializable {
 //    }
 
     //-------------------Getters-------------------
-    public int getPs(){
-        return currentPs;
-    }
+
 
     public int getVelocity(){
         return velocity;
