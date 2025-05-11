@@ -14,10 +14,14 @@ import java.io.IOException;
 
 /**
  * Panel for selecting and customizing trainers in Pokémon Emerald style
- * @author Julian Lopez, David Puentes
+ * @author Julian Lopez, Juan Puentes
  * @version 1.4 (2025-05-08)
  */
 public class TrainersPanel extends JPanel {
+
+    //==========================================================================
+    // 1. DECLARACIÓN DE VARIABLES Y CONSTANTES
+    //==========================================================================
 
     // Main components
     private JLabel titleLabel;
@@ -66,6 +70,11 @@ public class TrainersPanel extends JPanel {
     private final Color EMERALD_LIGHT = new Color(184, 248, 216);
     private final Color EMERALD_BLUE = new Color(104, 176, 176);
     private final Color EMERALD_TEXT = new Color(40, 88, 72);
+
+    //==========================================================================
+    // 2. CONSTRUCTOR E INICIALIZACIÓN
+    //==========================================================================
+
     /**
      * Constructor for the trainer selection panel
      */
@@ -75,6 +84,10 @@ public class TrainersPanel extends JPanel {
         prepareElements();
         prepareActions();
     }
+
+    //==========================================================================
+    // 3. CARGA DE RECURSOS
+    //==========================================================================
 
     /**
      * Loads the background image from various possible paths
@@ -180,6 +193,10 @@ public class TrainersPanel extends JPanel {
         }
     }
 
+    //==========================================================================
+    // 4. PREPARACIÓN DE INTERFAZ
+    //==========================================================================
+
     /**
      * Prepares UI elements
      */
@@ -222,7 +239,7 @@ public class TrainersPanel extends JPanel {
         trainerImageLabel.setPreferredSize(new Dimension(300, 300));
         trainerImageLabel.setMinimumSize(new Dimension(300, 300));
         trainerImageLabel.setBorder(BorderFactory.createLineBorder(EMERALD_BLUE, 2));
-        trainerImageLabel.setBackground(new Color(255, 255, 255, 100));// Fully transparent background
+        trainerImageLabel.setBackground(new Color(255, 255, 255, 100));
         trainerImageLabel.setOpaque(false);
 
         trainerImagePanel.add(prevTrainerButton, BorderLayout.WEST);
@@ -366,6 +383,10 @@ public class TrainersPanel extends JPanel {
         updateTrainerDisplay();
     }
 
+    //==========================================================================
+    // 5. COMPONENTES GRÁFICOS PERSONALIZADOS
+    //==========================================================================
+
     /**
      * Creates a styled panel with emerald theme
      */
@@ -452,6 +473,10 @@ public class TrainersPanel extends JPanel {
         return button;
     }
 
+    //==========================================================================
+    // 6. GESTIÓN DE EVENTOS Y ACCIONES
+    //==========================================================================
+
     /**
      * Sets up action listeners
      */
@@ -481,36 +506,42 @@ public class TrainersPanel extends JPanel {
         });
     }
 
+    //==========================================================================
+    // 7. LÓGICA DE SELECCIÓN DE ENTRENADORES
+    //==========================================================================
+
     /**
-     * Updates trainer sprite display
+     * Confirms trainer selection
      */
-    private void updateTrainerDisplay() {
-        try {
-            if (trainerSprites.isEmpty()) {
-                trainerImageLabel.setText("No sprites available");
-                return;
-            }
+    private void confirmTrainerSelection() {
+        String trainerName = trainerNameField.getText().trim();
 
-            // Get the current sprite name
-            String currentSprite = trainerSprites.get(currentTrainerIndex);
+        // First validation - stop if name is empty
+        if (trainerName.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Por favor, introduce un nombre para tu entrenador.",
+                    "Nombre requerido", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-            // Look for the GIF file directly in resources/entrenadores
-            File gifFile = new File("resources/entrenadores/" + currentSprite + ".gif");
+        if (isSelectingPlayer1) {
+            // Switch to player 2 selection (Player 1 is valid)
+            player1Name = trainerNameField.getText().trim();
+            player1IsMale = isMaleSelected;
+            player1Region = (String) regionComboBox.getSelectedItem();
+            player1SpriteIndex = currentTrainerIndex;
 
-            if (gifFile.exists() && gifFile.isFile()) {
+            // Switch to Player 2 selection
+            switchToPlayer2();
+        } else {
+            // Save player 2 data (final validation)
+            player2Name = trainerNameField.getText().trim();
+            player2IsMale = isMaleSelected;
+            player2Region = (String) regionComboBox.getSelectedItem();
+            player2SpriteIndex = currentTrainerIndex;
 
-                Icon gifIcon = new ImageIcon(gifFile.getAbsolutePath());
-                trainerImageLabel.setIcon(gifIcon);
-                trainerImageLabel.setText("");
-
-            }
-
-
-        } catch (Exception e) {
-            System.out.println("Error displaying trainer: " + e.getMessage());
-            e.printStackTrace();
-            trainerImageLabel.setIcon(null);
-            trainerImageLabel.setText("Error: " + e.getMessage());
+            // Do not show a confirmation message here
+            // The parent GUI will handle navigation to the next screen
         }
     }
 
@@ -547,45 +578,11 @@ public class TrainersPanel extends JPanel {
     }
 
     /**
-     * Confirms trainer selection
+     * Checks if both trainer selections are complete
+     * @return true if both trainers have been selected
      */
-    private void confirmTrainerSelection() {
-        String trainerName = trainerNameField.getText().trim();
-
-        // First validation - stop if name is empty
-        if (trainerName.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                    "Por favor, introduce un nombre para tu entrenador.",
-                    "Nombre requerido", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        if (isSelectingPlayer1) {
-            // Switch to player 2 selection (Player 1 is valid)
-            player1Name = trainerNameField.getText().trim();
-            player1IsMale = isMaleSelected;
-            player1Region = (String) regionComboBox.getSelectedItem();
-            player1SpriteIndex = currentTrainerIndex;
-
-            // Switch to Player 2 selection
-            switchToPlayer2();
-        } else {
-            // Save player 2 data (final validation)
-            player2Name = trainerNameField.getText().trim();
-            player2IsMale = isMaleSelected;
-            player2Region = (String) regionComboBox.getSelectedItem();
-            player2SpriteIndex = currentTrainerIndex;
-
-            // Both players have been selected, show confirmation
-            JOptionPane.showMessageDialog(this,
-                    "¡Entrenadores registrados con éxito!\n\n" +
-                            "Jugador 1: " + player1Name + " (" + (player1IsMale ? "Masculino" : "Femenino") + ", " + player1Region + ")\n" +
-                            "Jugador 2: " + player2Name + " (" + (player2IsMale ? "Masculino" : "Femenino") + ", " + player2Region + ")\n\n" +
-                            "¡Comienza tu aventura Pokémon Elige Tus Pokemones!",
-                    "Entrenadores registrados", JOptionPane.INFORMATION_MESSAGE);
-
-            // The confirmButton's ActionListener in POOBkemonGUI will handle navigation
-        }
+    public boolean isSelectionComplete() {
+        return !isSelectingPlayer1 && !player1Name.isEmpty() && !player2Name.isEmpty();
     }
 
     /**
@@ -628,6 +625,39 @@ public class TrainersPanel extends JPanel {
         repaint();
     }
 
+    //==========================================================================
+    // 8. ACTUALIZACIÓN DE LA INTERFAZ
+    //==========================================================================
+
+    /**
+     * Updates trainer sprite display
+     */
+    private void updateTrainerDisplay() {
+        try {
+            if (trainerSprites.isEmpty()) {
+                trainerImageLabel.setText("No sprites available");
+                return;
+            }
+
+            // Get the current sprite name
+            String currentSprite = trainerSprites.get(currentTrainerIndex);
+
+            // Look for the GIF file directly in resources/entrenadores
+            File gifFile = new File("resources/entrenadores/" + currentSprite + ".gif");
+
+            if (gifFile.exists() && gifFile.isFile()) {
+                Icon gifIcon = new ImageIcon(gifFile.getAbsolutePath());
+                trainerImageLabel.setIcon(gifIcon);
+                trainerImageLabel.setText("");
+            }
+        } catch (Exception e) {
+            System.out.println("Error displaying trainer: " + e.getMessage());
+            e.printStackTrace();
+            trainerImageLabel.setIcon(null);
+            trainerImageLabel.setText("Error: " + e.getMessage());
+        }
+    }
+
     /**
      * Draw the background image
      */
@@ -639,6 +669,10 @@ public class TrainersPanel extends JPanel {
             super.paintComponent(g);
         }
     }
+
+    //==========================================================================
+    // 9. GETTERS Y SETTERS
+    //==========================================================================
 
     /**
      * Gets the confirm button

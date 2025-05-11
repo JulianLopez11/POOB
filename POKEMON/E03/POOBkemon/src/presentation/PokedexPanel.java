@@ -8,16 +8,34 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Panel that displays Pokémon in a Pokédex-like interface
+ */
 public class PokedexPanel extends JPanel {
+
+    //==========================================================================
+    // 1. DECLARACIÓN DE VARIABLES Y CONSTANTES
+    //==========================================================================
+
+    // UI Components
     private JButton backButton;
     private JButton leftButton;
     private JButton rightButton;
     private JLabel pokemonImageLabel;
-    private List<String> pokemonImages;
     private ArrayList<JButton> buttons = new ArrayList<>();
 
+    // Data
+    private List<String> pokemonImages;
     private int currentIndex;
 
+    //==========================================================================
+    // 2. CONSTRUCTOR E INICIALIZACIÓN
+    //==========================================================================
+
+    /**
+     * Constructor with list of Pokémon to display
+     * @param pokemonImages List of Pokémon image names
+     */
     public PokedexPanel(List<String> pokemonImages) {
         this.pokemonImages = pokemonImages;
         this.currentIndex = 0;
@@ -36,6 +54,13 @@ public class PokedexPanel extends JPanel {
         });
     }
 
+    //==========================================================================
+    // 3. PREPARACIÓN DE ELEMENTOS DE INTERFAZ
+    //==========================================================================
+
+    /**
+     * Prepares UI elements
+     */
     private void prepareElements() {
         setLayout(new BorderLayout());
         setOpaque(false);
@@ -74,12 +99,22 @@ public class PokedexPanel extends JPanel {
         setButtonsColor();
     }
 
+    /**
+     * Sets cursor style for buttons
+     */
     private void setButtonsColor() {
         for (JButton button : buttons) {
             button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         }
     }
 
+    //==========================================================================
+    // 4. NAVEGACIÓN Y VISUALIZACIÓN DE POKÉMON
+    //==========================================================================
+
+    /**
+     * Updates the current Pokémon image
+     */
     private void updatePokemonImage() {
         if (pokemonImages.isEmpty()) {
             pokemonImageLabel.setIcon(null);
@@ -95,7 +130,8 @@ public class PokedexPanel extends JPanel {
             // Mostrar una imagen de "no disponible" si no se encuentra la imagen
             URL defaultImageURL = getClass().getResource("/resources/pokedex/NoImageAvailable.png");
             if (defaultImageURL != null) {
-                pokemonImageLabel.setIcon(new ImageIcon(new ImageIcon(defaultImageURL).getImage().getScaledInstance(200, 200, Image.SCALE_SMOOTH)));
+                pokemonImageLabel.setIcon(new ImageIcon(new ImageIcon(defaultImageURL).getImage()
+                        .getScaledInstance(200, 200, Image.SCALE_SMOOTH)));
             } else {
                 pokemonImageLabel.setIcon(null);
             }
@@ -116,6 +152,9 @@ public class PokedexPanel extends JPanel {
         pokemonImageLabel.setText(pokemonName);
     }
 
+    /**
+     * Shows the previous Pokémon in the list
+     */
     private void showPreviousPokemon() {
         if (!pokemonImages.isEmpty()) {
             currentIndex = (currentIndex - 1 + pokemonImages.size()) % pokemonImages.size();
@@ -123,6 +162,9 @@ public class PokedexPanel extends JPanel {
         }
     }
 
+    /**
+     * Shows the next Pokémon in the list
+     */
     private void showNextPokemon() {
         if (!pokemonImages.isEmpty()) {
             currentIndex = (currentIndex + 1) % pokemonImages.size();
@@ -130,10 +172,13 @@ public class PokedexPanel extends JPanel {
         }
     }
 
-    public JButton getBackButton() {
-        return backButton;
-    }
+    //==========================================================================
+    // 5. RENDERIZADO Y ACCESORES
+    //==========================================================================
 
+    /**
+     * Paints the background image
+     */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
@@ -141,5 +186,13 @@ public class PokedexPanel extends JPanel {
         revalidate();
         ImageIcon back = new ImageIcon(getClass().getResource("/resources/escenas/pokedexFinal.GIF"));
         g.drawImage(back.getImage(), 0, 0, getWidth(), getHeight(), this);
+    }
+
+    /**
+     * Gets the back button
+     * @return Back button
+     */
+    public JButton getBackButton() {
+        return backButton;
     }
 }

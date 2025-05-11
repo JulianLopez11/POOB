@@ -1,18 +1,21 @@
 package src.presentation;
 
-import src.domain.Pokemon;
-
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Panel para gestionar y mostrar la batalla de Pokémon.
+ * Panel para gestionar y mostrar la batalla de Pokémon entre dos jugadores.
  */
 public class FightsPanel extends JPanel {
+    private boolean inBattle = false;
+    private Timer turnTimer;
+    private POOBkemonGUI mainGUI;
     private ImageIcon background;
     private ImageIcon playerPokemon;
     private ImageIcon opponentPokemon;
@@ -21,6 +24,7 @@ public class FightsPanel extends JPanel {
     private JButton pokemonButton;
     private JButton runButton;
     private JButton pauseButton;
+    private JLabel turnLabel; // Etiqueta para mostrar de quién es el turno
     private ArrayList<JButton> buttons = new ArrayList<>();
 
     private List<String> playerTeam;
@@ -38,6 +42,11 @@ public class FightsPanel extends JPanel {
     private String opponentName = "";
     private int playerLevel = 100;
     private int opponentLevel = 100;
+
+    // Control del turno de jugadores
+    private boolean isPlayer1Turn = true; // true = turno del jugador 1, false = turno del jugador 2
+    private String player1Name = "Jugador 1";
+    private String player2Name = "Jugador 2";
 
     private final double PLAYER_X_RATIO = 0.167;
     private final double PLAYER_Y_RATIO = 0.6;
@@ -69,6 +78,18 @@ public class FightsPanel extends JPanel {
         runButton = createOptionButton("RUN");
         pauseButton = createOptionButton("PAUSE");
 
+        // Crear etiqueta de turno con estilo destacado
+        turnLabel = new JLabel("Turno: " + player1Name);
+        turnLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        turnLabel.setForeground(Color.WHITE);
+        turnLabel.setBackground(new Color(0, 0, 0, 150));
+        turnLabel.setOpaque(true);
+        turnLabel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.YELLOW, 2),
+                BorderFactory.createEmptyBorder(5, 10, 5, 10)));
+        turnLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        add(turnLabel);
+
         add(fightButton);
         add(bagButton);
         add(pokemonButton);
@@ -80,55 +101,352 @@ public class FightsPanel extends JPanel {
         buttons.add(runButton);
         buttons.add(pauseButton);
 
-        // Configurar el botón de Pokémon para mostrar el menú de selección
-        pokemonButton.addActionListener(e -> showPokemonSwitchMenu());
-
         setButtons();
+
 
         // Inicializar los equipos vacíos
         playerTeam = new ArrayList<>();
         opponentTeam = new ArrayList<>();
     }
 
+
     /**
-     * Configura el color y el cursor de los botones.
+     * Maneja la acción de ataque según el jugador actual
      */
-    private void setButtons() {
-        for (JButton button : buttons) {
-            button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    private void handleFightAction() {
+        if (inBattle) {
+            // Obtener el Pokémon actual según el turno
+            String currentPokemonName = isPlayer1Turn ? playerName : opponentName;
+            String currentPlayer = isPlayer1Turn ? player1Name : player2Name;
+
+            // Este es el cambio clave: obtener los movimientos específicos asignados al Pokémon
+            // a través de la referencia a la GUI principal
+            if (mainGUI == null) {
+                JOptionPane.showMessageDialog(this,
+                        "Error: No se pudo acceder a los movimientos seleccionados.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // Aquí recuperamos los movimientos que fueron seleccionados previamente
+            List<String> moveOptions = new ArrayList<>();
+
+            try {
+                if (isPlayer1Turn) {
+                    // Obtener movimientos para el Pokémon del jugador 1 (actual)
+                    moveOptions = getMoveNamesForPokemon(mainGUI.getTrainer1(), currentPlayerPokemonIndex);
+
+                    // Debug log para ver qué movimientos se encontraron
+                    System.out.println("Movimientos para " + currentPokemonName + " (Jugador 1): " +
+                            String.join(", ", moveOptions));
+                } else {
+                    // Obtener movimientos para el Pokémon del jugador 2 (oponente)
+                    moveOptions = getMoveNamesForPokemon(mainGUI.getTrainer2(), currentOpponentPokemonIndex);
+
+                    // Debug log para ver qué movimientos se encontraron
+                    System.out.println("Movimientos para " + currentPokemonName + " (Jugador 2): " +
+                            String.join(", ", moveOptions));
+                }
+
+                // Verificar si tenemos movimientos
+                if (moveOptions == null || moveOptions.isEmpty()) {
+                    JOptionPane.showMessageDialog(this,
+                            "No hay movimientos disponibles para " + currentPokemonName,
+                            "Sin movimientos", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
+                // Convertir la lista a array para mostrarla en el diálogo
+                String[] movesArray = moveOptions.toArray(new String[0]);
+
+                // Mostrar el diálogo para seleccionar el movimiento
+                int moveChoice = JOptionPane.showOptionDialog(
+                        this,
+                        currentPlayer + ", elige un movimiento para " + currentPokemonName,
+                        "Selección de Movimiento",
+                        JOptionPane.DEFAULT_OPTION,
+                        JOptionPane.QUESTION_MESSAGE,
+                        null,
+                        movesArray,
+                        movesArray[0]
+                );
+
+                // Procesar la selección si se eligió un movimiento
+                if (moveChoice != JOptionPane.CLOSED_OPTION) {
+                    String moveName = movesArray[moveChoice];
+                    executeAttack(moveName);
+                    switchTurn(); // Cambiar al turno del otro jugador después del ataque
+                }
+
+            } catch (Exception e) {
+                // Manejo de errores más robusto
+                System.err.println("Error al mostrar movimientos: " + e.getMessage());
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(this,
+                        "Ha ocurrido un error al mostrar los movimientos: " + e.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } else {
+            JOptionPane.showMessageDialog(this, "La batalla aún no ha comenzado.", "Aviso", JOptionPane.INFORMATION_MESSAGE);
         }
     }
 
     /**
-     * Muestra un menú para elegir entre cambiar el Pokémon del jugador o del oponente
+     * Obtiene los nombres de los movimientos de un Pokémon específico
+     * @param trainer El entrenador que posee al Pokémon
+     * @param pokemonIndex El índice del Pokémon en el equipo del entrenador
+     * @return Lista con los nombres de los movimientos
      */
-    private void showPokemonSwitchMenu() {
-        // Array con opciones
-        String[] options = {"Cambiar Pokémon del Jugador", "Cambiar Pokémon del Oponente", "Cancelar"};
+    private List<String> getMoveNamesForPokemon(src.domain.Trainer trainer, int pokemonIndex) {
+        List<String> moveNames = new ArrayList<>();
 
-        // Mostrar diálogo
-        int selection = JOptionPane.showOptionDialog(
+        if (trainer != null && trainer.getTeam() != null && pokemonIndex < trainer.getTeam().size()) {
+            src.domain.Pokemon pokemon = trainer.getTeam().get(pokemonIndex);
+
+            // Debug del Pokémon actual
+            System.out.println("Obteniendo movimientos para: " + pokemon.getName() +
+                    " (índice " + pokemonIndex + ")");
+
+            if (pokemon != null && pokemon.getMovements() != null) {
+                // Debug de cuántos movimientos tiene el Pokémon
+                System.out.println("El Pokémon tiene " + pokemon.getMovements().size() + " movimientos");
+
+                for (src.domain.Movement movement : pokemon.getMovements()) {
+                    moveNames.add(movement.getName());
+                    // Debug de cada movimiento encontrado
+                    System.out.println(" - Movimiento encontrado: " + movement.getName());
+                }
+            } else {
+                System.out.println("ERROR: El Pokémon o sus movimientos son nulos");
+            }
+        } else {
+            System.out.println("ERROR: El entrenador, su equipo, o el índice del Pokémon son inválidos");
+        }
+
+        return moveNames;
+    }
+    /**
+     * Ejecuta el ataque seleccionado por el jugador actual, utilizando el sistema de combate real
+     * @param moveName El nombre del movimiento seleccionado
+     */
+    /**
+     * Ejecuta el ataque seleccionado delegando en la GUI principal
+     * @param moveName El nombre del movimiento seleccionado
+     */
+    private void executeAttack(String moveName) {
+        if (mainGUI == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Error: No se pudo acceder a la GUI principal.",
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        try {
+            // Determinar atacante y objetivo según el turno
+            boolean isPlayerAttacking = isPlayer1Turn;
+
+            // Ejecutar el ataque delegando en la GUI principal
+            int damage = mainGUI.executeMovement(
+                    moveName,
+                    isPlayerAttacking,
+                    currentPlayerPokemonIndex,
+                    currentOpponentPokemonIndex
+            );
+
+            // Actualizar nombres para el mensaje
+            String attackerName = isPlayerAttacking ? playerName : opponentName;
+            String targetName = isPlayerAttacking ? opponentName : playerName;
+
+            // Mostrar mensaje de ataque con el daño calculado
+            JOptionPane.showMessageDialog(
+                    this,
+                    attackerName + " usa " + moveName + "!\n" +
+                            "¡" + targetName + " recibe " + damage + " puntos de daño!",
+                    "Ataque",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+
+            // Actualizar barras de salud en la interfaz
+            int playerHealthPercent = mainGUI.getPokemonHealthPercentage(true, currentPlayerPokemonIndex);
+            int opponentHealthPercent = mainGUI.getPokemonHealthPercentage(false, currentOpponentPokemonIndex);
+
+            playerHealth = playerHealthPercent;
+            opponentHealth = opponentHealthPercent;
+
+            // Verificar si algún Pokémon se debilitó
+            boolean targetDefeated = isPlayerAttacking ?
+                    (opponentHealthPercent <= 0) : (playerHealthPercent <= 0);
+
+            if (targetDefeated) {
+                handlePokemonFainted(!isPlayerAttacking);
+            }
+
+            // Actualizar la interfaz
+            repaint();
+
+        } catch (Exception e) {
+            // Manejo de excepciones generales
+            System.err.println("Error al ejecutar el ataque: " + e.getMessage());
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this,
+                    "Error al ejecutar el ataque: " + e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Maneja el caso cuando un Pokémon se debilita
+     * @param isPlayerPokemon true si es el Pokémon del jugador, false si es del oponente
+     */
+    private void handlePokemonFainted(boolean isPlayerPokemon) {
+        String faintedName = isPlayerPokemon ? playerName : opponentName;
+        if (isPlayerPokemon) {
+            playerHealth = 0;
+        } else {
+            opponentHealth = 0;
+        }
+        repaint();
+        JOptionPane.showMessageDialog(
                 this,
-                "¿Qué Pokémon deseas cambiar?",
-                "Cambio de Pokémon",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]
+                "¡" + faintedName + " se ha debilitado!",
+                "Pokémon debilitado",
+                JOptionPane.INFORMATION_MESSAGE
         );
 
-        // Procesar selección
-        switch (selection) {
-            case 0: // Cambiar Pokémon del jugador
-                changePlayerPokemon();
-                break;
-            case 1: // Cambiar Pokémon del oponente
-                changeOpponentPokemon();
-                break;
-            default: // Cancelar o cerrar el diálogo
-                break;
+        // Verificar si hay más Pokémon disponibles
+        if (isPlayerPokemon) {
+            if (currentPlayerPokemonIndex < playerTeam.size() - 1) {
+                // Forzar cambio de Pokémon
+                forceChangePokemon(true);
+            } else {
+                endBattle(false); // Jugador 1 pierde
+            }
+        } else {
+            if (currentOpponentPokemonIndex < opponentTeam.size() - 1) {
+                // Forzar cambio de Pokémon
+                forceChangePokemon(false);
+            } else {
+                endBattle(true); // Jugador 1 gana
+            }
         }
+    }
+
+    /**
+     * Fuerza el cambio de Pokémon cuando uno se debilita
+     * @param isPlayer true para cambiar el Pokémon del jugador, false para el del oponente
+     */
+    private void forceChangePokemon(boolean isPlayer) {
+        String ownerName = isPlayer ? player1Name : player2Name;
+        List<String> team = isPlayer ? playerTeam : opponentTeam;
+        int currentIndex = isPlayer ? currentPlayerPokemonIndex : currentOpponentPokemonIndex;
+
+        // Crear un panel para seleccionar el siguiente Pokémon
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        JLabel message = new JLabel(ownerName + ", tu Pokémon se ha debilitado. Elige otro:");
+        panel.add(message);
+
+        ButtonGroup group = new ButtonGroup();
+        JRadioButton[] buttons = new JRadioButton[team.size() - (currentIndex + 1)];
+
+        for (int i = 0; i < buttons.length; i++) {
+            int pokemonIndex = currentIndex + 1 + i;
+            buttons[i] = new JRadioButton(team.get(pokemonIndex));
+            group.add(buttons[i]);
+            panel.add(buttons[i]);
+
+            // Seleccionar el primero por defecto
+            if (i == 0) buttons[i].setSelected(true);
+        }
+
+        JOptionPane.showMessageDialog(this, panel, "Cambio de Pokémon", JOptionPane.PLAIN_MESSAGE);
+
+        // Encontrar cuál fue seleccionado
+        int selectedIndex = currentIndex + 1; // Default al siguiente
+        for (int i = 0; i < buttons.length; i++) {
+            if (buttons[i].isSelected()) {
+                selectedIndex = currentIndex + 1 + i;
+                break;
+            }
+        }
+
+        // Realizar el cambio
+        if (isPlayer) {
+            currentPlayerPokemonIndex = selectedIndex;
+            String newPokemon = playerTeam.get(selectedIndex);
+            loadPlayerPokemonImage(newPokemon);
+            setPlayerInfo(newPokemon, playerLevel);
+            playerHealth = 100; // Restaurar salud al nuevo Pokémon
+
+            // Notificar a la GUI principal sobre el cambio
+            if (mainGUI != null) {
+                mainGUI.handlePlayerPokemonChange(newPokemon, selectedIndex);
+            }
+        } else {
+            currentOpponentPokemonIndex = selectedIndex;
+            String newPokemon = opponentTeam.get(selectedIndex);
+            loadOpponentPokemonImage(newPokemon);
+            setOpponentInfo(newPokemon, opponentLevel);
+            opponentHealth = 100; // Restaurar salud al nuevo Pokémon
+
+            // Notificar a la GUI principal sobre el cambio
+            if (mainGUI != null) {
+                mainGUI.handleOpponentPokemonChange(newPokemon, selectedIndex);
+            }
+        }
+
+        repaint();
+    }
+
+    /**
+     * Finaliza la batalla cuando un jugador gana
+     * @param player1Wins true si ganó el jugador 1, false si ganó el jugador 2
+     */
+    private void endBattle(boolean player1Wins) {
+        String winnerName = player1Wins ? player1Name : player2Name;
+
+        JOptionPane.showMessageDialog(
+                this,
+                "¡" + winnerName + " ha ganado la batalla!",
+                "Fin del Combate",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+        inBattle = false;
+        if (mainGUI != null) {
+            mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
+        }
+    }
+
+    /**
+     * Cambia el turno al otro jugador y actualiza la UI
+     */
+    private void switchTurn() {
+        isPlayer1Turn = !isPlayer1Turn;
+        String currentPlayer = isPlayer1Turn ? player1Name : player2Name;
+        turnLabel.setText("Turno: " + currentPlayer);
+
+        // Cambiar color según el jugador
+        if (isPlayer1Turn) {
+            turnLabel.setForeground(Color.WHITE);
+            turnLabel.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(Color.YELLOW, 2),
+                    BorderFactory.createEmptyBorder(5, 10, 5, 10)));
+        } else {
+            turnLabel.setForeground(Color.WHITE);
+            turnLabel.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(Color.CYAN, 2),
+                    BorderFactory.createEmptyBorder(5, 10, 5, 10)));
+        }
+
+        JOptionPane.showMessageDialog(
+                this,
+                "¡Ahora es el turno de " + currentPlayer + "!",
+                "Cambio de Turno",
+                JOptionPane.INFORMATION_MESSAGE
+        );
     }
 
     /**
@@ -183,19 +501,29 @@ public class FightsPanel extends JPanel {
         if (opponentPokemon != null) {
             g.drawImage(opponentPokemon.getImage(), opponentX, opponentY, opponentPokemonSize, opponentPokemonSize, this);
         }
+
         // Dibujar barras de salud y nombres
-        drawHealthBarWithInfo(g, playerX, playerY - 20, playerPokemonSize, playerHealth, playerName, playerLevel, Color.GREEN);
-        drawHealthBarWithInfo(g, opponentX, opponentY - 20, opponentPokemonSize, opponentHealth, opponentName, opponentLevel, Color.RED);
+        drawHealthBarWithInfo(g, playerX, playerY - 20, playerPokemonSize, playerHealth,
+                playerName + " (" + player1Name + ")", playerLevel, Color.GREEN);
+        drawHealthBarWithInfo(g, opponentX, opponentY - 20, opponentPokemonSize, opponentHealth,
+                opponentName + " (" + player2Name + ")", opponentLevel, Color.RED);
+
         int rawTextBoxHeight = (int) (panelHeight * TEXT_BOX_HEIGHT_RATIO);
         int textBoxHeight = Math.max(rawTextBoxHeight, 60);
         int textBoxY = panelHeight - textBoxHeight;
+
         // Fondo de la barra de texto
         g.setColor(new Color(0, 128, 128));
         g.fillRoundRect(0, textBoxY, panelWidth, textBoxHeight, 15, 15); // Bordes redondeados
 
         g.setColor(Color.WHITE);
         g.setFont(new Font("Arial", Font.BOLD, Math.max(12, panelWidth / 80)));
-        g.drawString("What will " + playerName + " do?", 10, textBoxY + (textBoxHeight / 2) + 5);
+
+        // Mostrar mensaje basado en el turno actual
+        String currentPlayerName = isPlayer1Turn ? player1Name : player2Name;
+        String currentPokemonName = isPlayer1Turn ? playerName : opponentName;
+        g.drawString("¿Qué hará " + currentPlayerName + " con " + currentPokemonName + "?",
+                10, textBoxY + (textBoxHeight / 2) + 5);
 
         int optionsBoxWidth = (int) (panelWidth * OPTIONS_BOX_WIDTH_RATIO);
         int optionsBoxHeight = textBoxHeight;
@@ -205,20 +533,15 @@ public class FightsPanel extends JPanel {
         // Caja de opciones con borde redondeado
         g.setColor(new Color(50, 50, 50));
         g.fillRoundRect(optionsBoxX, optionsBoxY, optionsBoxWidth, optionsBoxHeight, 15, 15);
+
+        // Posicionar etiqueta de turno
+        turnLabel.setBounds(panelWidth/2 - 100, 10, 200, 40);
+
         repositionButtons();
     }
 
     /**
      * Dibuja una barra de salud con información adicional.
-     *
-     * @param g      El objeto Graphics para dibujar.
-     * @param x      La posición x de la barra.
-     * @param y      La posición y de la barra.
-     * @param width  El ancho de la barra.
-     * @param health La salud actual del Pokémon.
-     * @param name   El nombre del Pokémon.
-     * @param level  El nivel del Pokémon.
-     * @param color  El color de la barra de salud.
      */
     private void drawHealthBarWithInfo(Graphics g, int x, int y, int width, int health, String name, int level, Color color) {
         int barWidth = (int) (width * 0.8);
@@ -271,31 +594,29 @@ public class FightsPanel extends JPanel {
     }
 
     /**
-     * Obtiene el botón de "PELEA".
+     * Inicia una batalla entre dos jugadores
+     * @param player1Name Nombre del jugador 1
+     * @param player2Name Nombre del jugador 2
      */
-    public JButton getFightButton() {
-        return fightButton;
-    }
+    public void startBattle(String player1Name, String player2Name) {
+        this.player1Name = player1Name;
+        this.player2Name = player2Name;
+        this.isPlayer1Turn = true; // Comienza el jugador 1
+        this.inBattle = true;
 
-    /**
-     * Obtiene el botón de "BOLSA".
-     */
-    public JButton getBagButton() {
-        return bagButton;
-    }
+        // Actualizar etiqueta de turno
+        turnLabel.setText("Turno: " + player1Name);
 
-    /**
-     * Obtiene el botón de "POKÉMON".
-     */
-    public JButton getPokemonButton() {
-        return pokemonButton;
-    }
+        JOptionPane.showMessageDialog(
+                this,
+                "¡Comienza la batalla Pokémon!\n" +
+                        player1Name + " vs " + player2Name + "\n\n" +
+                        "El primer turno es para " + player1Name,
+                "¡Batalla iniciada!",
+                JOptionPane.INFORMATION_MESSAGE
+        );
 
-    /**
-     * Obtiene el botón de "CORRER".
-     */
-    public JButton getRunButton() {
-        return runButton;
+        repaint();
     }
 
     /**
@@ -335,156 +656,50 @@ public class FightsPanel extends JPanel {
     }
 
     /**
-     * Intenta cargar la imagen del Pokémon del jugador de varias fuentes posibles
+     * Intenta cargar la imagen del Pokémon del jugador únicamente desde la ruta especificada
      */
     private void loadPlayerPokemonImage(String pokemonName) {
         boolean imageLoaded = false;
 
-        // Lista de posibles rutas para intentar
-        String[] resourcePaths = {
-                "/resources/" + pokemonName.toLowerCase() + "Back.png",
-                "/resources/pokemon/" + pokemonName + "_back.png"
-        };
-
-        // Intentar rutas de recursos
-        for (String path : resourcePaths) {
-            try {
-                ImageIcon icon = new ImageIcon(getClass().getResource(path));
-                if (icon.getIconWidth() > 0) {
-                    playerPokemon = icon;
-                    imageLoaded = true;
-                    break;
-                }
-            } catch (Exception e) {
-                // Continuar al siguiente intento
+        // Única ruta permitida para el jugador
+        try {
+            File file = new File("resources/pokedex/" + pokemonName + "Back.png");
+            if (file.exists()) {
+                playerPokemon = new ImageIcon(file.getAbsolutePath());
+                imageLoaded = true;
+                System.out.println("Imagen del jugador cargada desde: " + file.getAbsolutePath());
+            } else {
+                System.out.println("No se encontró la imagen del jugador en la ruta: " + file.getAbsolutePath());
             }
+        } catch (Exception e) {
+            System.err.println("Error intentando cargar imagen del jugador: " + e.getMessage());
         }
 
-        // Si no se encontró en recursos, intentar cargar desde archivos
-        if (!imageLoaded) {
-            String[] filePaths = {
-                    "resources/ataques/" + pokemonName + ".gif",
-                    "POOBkemon/resources/ataques/" + pokemonName + ".gif",
-                    "resources/pokemon/" + pokemonName + ".gif"
-            };
-
-            for (String path : filePaths) {
-                try {
-                    File file = new File(path);
-                    if (file.exists()) {
-                        playerPokemon = new ImageIcon(file.getAbsolutePath());
-                        imageLoaded = true;
-                        break;
-                    }
-                } catch (Exception e) {
-                    // Continuar al siguiente intento
-                }
-            }
-        }
-
-        // Si aún no hay imagen, mostrar un marcador de posición
-        if (!imageLoaded) {
-            System.out.println("No se encontró imagen para " + pokemonName + ". Usando nombre como texto.");
-            createTextBasedPokemonImage(pokemonName, true);
-        }
 
         repaint();
     }
 
     /**
-     * Intenta cargar la imagen del Pokémon del oponente de varias fuentes posibles
+     * Intenta cargar la imagen del Pokémon del oponente únicamente desde la ruta especificada
      */
     private void loadOpponentPokemonImage(String pokemonName) {
         boolean imageLoaded = false;
 
-        // Lista de posibles rutas para intentar
-        String[] resourcePaths = {
-                "/resources/" + pokemonName.toLowerCase() + "Front.png",
-                "/resources/pokemon/" + pokemonName + "_front.png"
-        };
-
-        // Intentar rutas de recursos
-        for (String path : resourcePaths) {
-            try {
-                ImageIcon icon = new ImageIcon(getClass().getResource(path));
-                if (icon.getIconWidth() > 0) {
-                    opponentPokemon = icon;
-                    imageLoaded = true;
-                    break;
-                }
-            } catch (Exception e) {
-                // Continuar al siguiente intento
+        // Única ruta permitida para el oponente
+        try {
+            File file = new File("resources/pokedex/" + pokemonName + "Front.png");
+            if (file.exists()) {
+                opponentPokemon = new ImageIcon(file.getAbsolutePath());
+                imageLoaded = true;
+                System.out.println("Imagen del oponente cargada desde: " + file.getAbsolutePath());
+            } else {
+                System.out.println("No se encontró la imagen del oponente en la ruta: " + file.getAbsolutePath());
             }
-        }
-
-        // Si no se encontró en recursos, intentar cargar desde archivos
-        if (!imageLoaded) {
-            String[] filePaths = {
-                    "resources/ataques/" + pokemonName + ".gif",
-                    "POOBkemon/resources/ataques/" + pokemonName + ".gif",
-                    "resources/pokemon/" + pokemonName + ".gif"
-            };
-
-            for (String path : filePaths) {
-                try {
-                    File file = new File(path);
-                    if (file.exists()) {
-                        opponentPokemon = new ImageIcon(file.getAbsolutePath());
-                        imageLoaded = true;
-                        break;
-                    }
-                } catch (Exception e) {
-                    // Continuar al siguiente intento
-                }
-            }
-        }
-
-        // Si aún no hay imagen, mostrar un marcador de posición
-        if (!imageLoaded) {
-            System.out.println("No se encontró imagen para " + pokemonName + ". Usando nombre como texto.");
-            createTextBasedPokemonImage(pokemonName, false);
+        } catch (Exception e) {
+            System.err.println("Error intentando cargar imagen del oponente: " + e.getMessage());
         }
 
         repaint();
-    }
-
-    /**
-     * Crea una imagen con el nombre del Pokémon cuando no se encuentra un archivo de imagen
-     */
-    private void createTextBasedPokemonImage(String pokemonName, boolean isPlayer) {
-        // Crear un panel con el nombre del Pokémon
-        int size = 128;
-        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g2d = img.createGraphics();
-
-        // Dibujar un fondo circular con el color adecuado
-        Color color = isPlayer ? new Color(0, 100, 200, 180) : new Color(200, 0, 0, 180);
-        g2d.setColor(color);
-        g2d.fillOval(0, 0, size, size);
-
-        // Borde
-        g2d.setColor(Color.WHITE);
-        g2d.setStroke(new BasicStroke(3));
-        g2d.drawOval(0, 0, size-1, size-1);
-
-        // Texto con el nombre
-        g2d.setFont(new Font("Arial", Font.BOLD, 18));
-        g2d.setColor(Color.WHITE);
-
-        FontMetrics fm = g2d.getFontMetrics();
-        int textWidth = fm.stringWidth(pokemonName);
-        int textX = (size - textWidth) / 2;
-        int textY = size / 2 + fm.getAscent() / 2;
-
-        g2d.drawString(pokemonName, textX, textY);
-        g2d.dispose();
-
-        // Asignar la imagen al Pokémon correspondiente
-        if (isPlayer) {
-            playerPokemon = new ImageIcon(img);
-        } else {
-            opponentPokemon = new ImageIcon(img);
-        }
     }
 
     /**
@@ -545,18 +760,39 @@ public class FightsPanel extends JPanel {
 
         // Procesar la selección
         if (result == JOptionPane.OK_OPTION) {
+            boolean pokemonSelected = false;
             for (int i = 0; i < buttons.length; i++) {
                 if (buttons[i].isSelected()) {
                     String selectedPokemon = playerTeam.get(i);
                     currentPlayerPokemonIndex = i;
                     loadPlayerPokemonImage(selectedPokemon);
-                    setPlayerInfo(selectedPokemon, 100);
+                    setPlayerInfo(selectedPokemon, playerLevel);
+                    playerHealth = 100; // Restaurar salud al nuevo Pokémon
+
+                    // ELIMINAMOS ESTA SECCIÓN PROBLEMÁTICA que estaba redirigiéndote
+                    // a la pantalla de selección:
+                /*
+                if (mainGUI != null) {
+                    mainGUI.handlePlayerPokemonChange(selectedPokemon, i);
+                }
+                */
+
                     JOptionPane.showMessageDialog(this,
                             "¡Adelante, " + selectedPokemon + "!",
                             "Cambio de Pokémon",
                             JOptionPane.INFORMATION_MESSAGE);
+
+                    pokemonSelected = true;
                     break;
                 }
+            }
+
+            // Si no se seleccionó ningún Pokémon, mostrar un mensaje
+            if (!pokemonSelected) {
+                JOptionPane.showMessageDialog(this,
+                        "Debes seleccionar un Pokémon para continuar.",
+                        "Sin selección",
+                        JOptionPane.INFORMATION_MESSAGE);
             }
         }
     }
@@ -576,7 +812,7 @@ public class FightsPanel extends JPanel {
         // Si solo hay un Pokémon, no se puede cambiar
         if (opponentTeam.size() == 1) {
             JOptionPane.showMessageDialog(this,
-                    "El oponente solo tiene un Pokémon en su equipo.",
+                    "Solo hay un Pokémon en el equipo del oponente.",
                     "No se puede cambiar",
                     JOptionPane.INFORMATION_MESSAGE);
             return;
@@ -619,18 +855,31 @@ public class FightsPanel extends JPanel {
 
         // Procesar la selección
         if (result == JOptionPane.OK_OPTION) {
+            boolean pokemonSelected = false;
             for (int i = 0; i < buttons.length; i++) {
                 if (buttons[i].isSelected()) {
                     String selectedPokemon = opponentTeam.get(i);
                     currentOpponentPokemonIndex = i;
                     loadOpponentPokemonImage(selectedPokemon);
-                    setOpponentInfo(selectedPokemon, 100);
+                    setOpponentInfo(selectedPokemon, opponentLevel);
+                    opponentHealth = 100;
+
                     JOptionPane.showMessageDialog(this,
                             "¡El oponente envía a " + selectedPokemon + "!",
                             "Cambio de Pokémon",
                             JOptionPane.INFORMATION_MESSAGE);
+
+                    pokemonSelected = true;
                     break;
                 }
+            }
+
+            // Si no se seleccionó ningún Pokémon, mostrar un mensaje
+            if (!pokemonSelected) {
+                JOptionPane.showMessageDialog(this,
+                        "Debes seleccionar un Pokémon para continuar.",
+                        "Sin selección",
+                        JOptionPane.INFORMATION_MESSAGE);
             }
         }
     }
@@ -647,7 +896,7 @@ public class FightsPanel extends JPanel {
     /**
      * Obtiene el botón de pausa.
      */
-    public JButton getPauseButton(){
+    public JButton getPauseButton() {
         return pauseButton;
     }
 
@@ -660,14 +909,10 @@ public class FightsPanel extends JPanel {
         repaint();
     }
 
-    /**
-     * Establece la imagen del Pokémon del jugador.
-     */
     public void setPlayerPokemonImage(String imagePath) {
         try {
             playerPokemon = new ImageIcon(getClass().getResource(imagePath));
             if (playerPokemon.getIconWidth() <= 0) {
-                // Si la imagen no se carga correctamente, intentar otras rutas
                 loadPlayerPokemonImage(playerName);
             }
         } catch (Exception e) {
@@ -677,14 +922,10 @@ public class FightsPanel extends JPanel {
         repaint();
     }
 
-    /**
-     * Establece la imagen del Pokémon del oponente.
-     */
     public void setOpponentPokemonImage(String imagePath) {
         try {
             opponentPokemon = new ImageIcon(getClass().getResource(imagePath));
             if (opponentPokemon.getIconWidth() <= 0) {
-                // Si la imagen no se carga correctamente, intentar otras rutas
                 loadOpponentPokemonImage(opponentName);
             }
         } catch (Exception e) {
@@ -694,24 +935,84 @@ public class FightsPanel extends JPanel {
         repaint();
     }
 
+    public void run() {
+        JOptionPane.showMessageDialog(this, "El jugador ha decidido huir.", "Fin del Combate", JOptionPane.INFORMATION_MESSAGE);
+        if (turnTimer != null) {
+            turnTimer.stop();
+        }
+        inBattle = false;
+        if (mainGUI != null) {
+            mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
+        }
+    }
+
+    public void updatePokemonInfo(String playerPokemonName, int playerPokemonLevel, int playerHealthPercent,
+                                  String opponentPokemonName, int opponentPokemonLevel, int opponentHealthPercent) {
+        // Actualizar información del jugador
+        this.playerName = playerPokemonName;
+        this.playerLevel = playerPokemonLevel;
+        this.playerHealth = playerHealthPercent;
+
+        // Actualizar información del oponente
+        this.opponentName = opponentPokemonName;
+        this.opponentLevel = opponentPokemonLevel;
+        this.opponentHealth = opponentHealthPercent;
+
+        // Cargar imágenes
+        loadPlayerPokemonImage(playerPokemonName);
+        loadOpponentPokemonImage(opponentPokemonName);
+
+        repaint();
+    }
+
+
     /**
-     * Actualiza la información de los Pokémon en el panel de batalla.
+     * Obtiene el botón de "PELEA".
      */
-    public void updatePokemonInfo(Pokemon playerPokemon, Pokemon opponentPokemon) {
-        if (playerPokemon != null) {
-            this.playerName = playerPokemon.getName();
-            this.playerLevel = playerPokemon.getLevel();
-            this.playerHealth = (int)((playerPokemon.getCurrentPs() / (double)playerPokemon.getMaxPs()) * 100);
-            loadPlayerPokemonImage(playerPokemon.getName());
-        }
+    public JButton getFightButton() {
+        return fightButton;
+    }
 
-        if (opponentPokemon != null) {
-            this.opponentName = opponentPokemon.getName();
-            this.opponentLevel = opponentPokemon.getLevel();
-            this.opponentHealth = (int)((opponentPokemon.getCurrentPs() / (double)opponentPokemon.getMaxPs()) * 100);
-            loadOpponentPokemonImage(opponentPokemon.getName());
-        }
+    /**
+     * Obtiene el botón de "BOLSA".
+     */
+    public JButton getBagButton() {
+        return bagButton;
+    }
 
+    /**
+     * Obtiene el botón de "POKÉMON".
+     */
+    public JButton getPokemonButton() {
+        return pokemonButton;
+    }
+
+    /**
+     * Obtiene el botón de "CORRER".
+     */
+    public JButton getRunButton() {
+        return runButton;
+    }
+
+    // El resto de los métodos se mantienen igual...
+
+    /**
+     * Configura el color y el cursor de los botones.
+     */
+    private void setButtons() {
+        for (JButton button : buttons) {
+            button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        }
+    }
+
+    public void setMainGUI(POOBkemonGUI gui) {
+        this.mainGUI = gui;
+    }
+
+    public void setPlayerNames(String player1Name, String player2Name) {
+        this.player1Name = player1Name;
+        this.player2Name = player2Name;
+        turnLabel.setText("Turno: " + (isPlayer1Turn ? player1Name : player2Name));
         repaint();
     }
 }
