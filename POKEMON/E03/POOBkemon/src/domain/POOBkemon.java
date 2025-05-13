@@ -37,7 +37,7 @@ public class POOBkemon {
 
     public void defaultPokemons() {
         pokedex.clear();
-        Pokemon venusaur = new Pokemon("Venasur",100,364,289,328,291,328,284,PokemonType.PLANTA,PokemonType.VENENO,3);
+        Pokemon venusour = new Pokemon("Venusour",100,364,289,328,291,328,284,PokemonType.PLANTA,PokemonType.VENENO,3);
         Pokemon charizard = new Pokemon("Charizard",90,360,293,348,280,295,328,PokemonType.FUEGO,PokemonType.VOLADOR,6);
         Pokemon blastoise = new Pokemon("Blastoise",100,362,291,295,328,339,280,PokemonType.AGUA,null,9);
         Pokemon raichu = new Pokemon("Raichu",100,324,306,306,229,284,350,PokemonType.ELECTRICO,null,26);
@@ -53,14 +53,14 @@ public class POOBkemon {
         Pokemon metagross = new Pokemon("Metagross",100,364,404,317,394,306,262,PokemonType.ACERO,PokemonType.PSIQUICO,376);
         Pokemon blaziken = new Pokemon("Blaziken",100,364,372,328,328,328,291,PokemonType.FUEGO,PokemonType.LUCHA,257);
         Pokemon gyarados = new Pokemon("Gyarados",100,364,372,328,328,328,291,PokemonType.AGUA,PokemonType.VOLADOR,130);
-        Pokemon hooh = new Pokemon("Ho-oh",100,384,403,328,328,328,291,PokemonType.FUEGO,PokemonType.VOLADOR,250);
-        Pokemon mrmime = new Pokemon("Mr. Mime",100,324,251,394,240,273,350,PokemonType.PSIQUICO,PokemonType.HADA,122);
+        Pokemon hooh = new Pokemon("Ho-Oh",100,384,403,328,328,328,291,PokemonType.FUEGO,PokemonType.VOLADOR,250);
+        Pokemon mrmime = new Pokemon("Mr Mime",100,324,251,394,240,273,350,PokemonType.PSIQUICO,PokemonType.HADA,122);
         Pokemon slaking = new Pokemon("Slaking",100,524,350,251,251,350,174,PokemonType.NORMAL,null,289);
         Pokemon golduck = new Pokemon("Golduck",100,364,372,328,328,328,291,PokemonType.AGUA,null,55);
 
         pokedex.put(charizard.getName(), charizard);
         pokedex.put(blastoise.getName(), blastoise);
-        pokedex.put(venusaur.getName(), venusaur);
+        pokedex.put(venusour.getName(), venusour);
         pokedex.put(raichu.getName(), raichu);
         pokedex.put(gengar.getName(), gengar);
         pokedex.put(snorlax.getName(), snorlax);
