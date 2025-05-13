@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * Panel para seleccionar los movimientos para cada Pokémon
  * @author Julian López, Juan Puentes
- * @version 2.1
+ * @version 3.0
  */
 public class MovementsSelectionPanel extends JPanel {
 
@@ -46,7 +46,7 @@ public class MovementsSelectionPanel extends JPanel {
     // Data
     private List<String> playerPokemons;
     private List<String> opponentPokemons;
-    private Map<String, List<MovementInfo>> selectedMovements; // Map with composite keys
+    private Map<String, List<MovementInfo>> selectedMovements;
     private Map<String, MovementInfo> availableMovements;
     private int currentPokemonIndex;
     private boolean isPlayerPokemon;
@@ -137,7 +137,7 @@ public class MovementsSelectionPanel extends JPanel {
         this.playerPokemons = new ArrayList<>(playerPokemonList);
         this.opponentPokemons = new ArrayList<>(opponentPokemonList);
 
-        // Get available movements from the GUI
+        // Obtener TODOS los movimientos disponibles desde la GUI
         this.availableMovements = parent.getMovementInfos();
 
         // Reset selection state
@@ -149,6 +149,7 @@ public class MovementsSelectionPanel extends JPanel {
         System.out.println("MovementsPanel received: " +
                 this.playerPokemons.size() + " player Pokemon, " +
                 this.opponentPokemons.size() + " opponent Pokemon");
+        System.out.println("Total available movements: " + availableMovements.size());
 
         // Check if we have Pokemon to work with
         if (!this.playerPokemons.isEmpty() || !this.opponentPokemons.isEmpty()) {
@@ -183,6 +184,7 @@ public class MovementsSelectionPanel extends JPanel {
      * Prepare UI elements
      */
     private void prepareElements() {
+        // [Mantener el código de configuración de UI sin cambios]
         setLayout(new BorderLayout(0, 10));
         setBackground(PANEL_BG);
 
@@ -235,7 +237,7 @@ public class MovementsSelectionPanel extends JPanel {
         imageContainerPanel.setOpaque(false);
         imageContainerPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
         imageContainerPanel.add(Box.createHorizontalStrut(30), BorderLayout.WEST);
-        // IMPORTANTE: Este será el JLabel que muestra la imagen del Pokémon
+
         pokemonImageLabel = new JLabel();
         pokemonImageLabel.setPreferredSize(new Dimension(150, 150));
         pokemonImageLabel.setMinimumSize(new Dimension(150, 150));
@@ -346,31 +348,26 @@ public class MovementsSelectionPanel extends JPanel {
     //==========================================================================
 
     /**
-     * Intenta cargar la imagen del Pokémon desde varias rutas posibles con mejor manejo de errores
+     * Intenta cargar la imagen del Pokémon desde varias rutas posibles
      */
     private void loadPokemonImage(String pokemonName) {
         boolean imageLoaded = false;
         System.out.println("Intentando cargar imagen para: " + pokemonName);
 
-        // Lista de posibles rutas para intentar con más variaciones y formatos
+        // Lista de posibles rutas para intentar
         String[] filePaths = {
-                // Rutas originales
                 "resources/ataques/" + pokemonName + ".gif",
                 "./resources/ataques/" + pokemonName + ".gif",
                 "POOBkemon/resources/ataques/" + pokemonName + ".gif",
                 "resources/pokemon/" + pokemonName + ".gif",
-                // Formato PNG (común para sprites)
                 "resources/ataques/" + pokemonName + ".png",
                 "./resources/ataques/" + pokemonName + ".png",
                 "resources/pokemon/" + pokemonName + ".png",
-                // Formato PNG/GIF con minúsculas
                 "resources/ataques/" + pokemonName.toLowerCase() + ".png",
                 "resources/ataques/" + pokemonName.toLowerCase() + ".gif",
-                // Rutas alternativas
                 "resources/pokedex/" + pokemonName + ".png",
                 "./resources/pokedex/" + pokemonName + ".png",
                 "resources/pokedex/" + pokemonName.toLowerCase() + ".png",
-                // Formatos adicionales
                 "resources/ataques/" + pokemonName + ".jpg",
                 "resources/pokemon/" + pokemonName + ".jpg"
         };
@@ -382,14 +379,11 @@ public class MovementsSelectionPanel extends JPanel {
                     System.out.println("Imagen encontrada en: " + path);
                     ImageIcon icon = new ImageIcon(file.getAbsolutePath());
 
-                    // Verificar que la imagen se cargó correctamente
                     if (icon.getIconWidth() > 0) {
                         pokemonImageLabel.setIcon(icon);
                         pokemonImageLabel.setText("");
                         imageLoaded = true;
                         break;
-                    } else {
-                        System.out.println("Imagen inválida en: " + path);
                     }
                 }
             } catch (Exception e) {
@@ -397,7 +391,7 @@ public class MovementsSelectionPanel extends JPanel {
             }
         }
 
-        // Si no se encuentra imagen, mostrar el nombre del Pokémon con una imagen genérica
+        // Si no se encuentra imagen, mostrar imagen genérica
         if (!imageLoaded) {
             System.out.println("No se encontró imagen para: " + pokemonName + " - Usando placeholder");
             pokemonImageLabel.setIcon(null);
@@ -408,12 +402,12 @@ public class MovementsSelectionPanel extends JPanel {
             BufferedImage placeholderImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g2d = placeholderImage.createGraphics();
 
-            // Dibujar un fondo con el color del tipo del Pokémon (si está disponible)
+            // Dibujar un fondo con el color del tipo del Pokémon
             PokemonInfo pokemonInfo = parentGUI.getPokemonInfo(pokemonName);
             if (pokemonInfo != null && pokemonInfo.getPrincipalType() != null) {
                 g2d.setColor(getColorForType(pokemonInfo.getPrincipalType()));
             } else {
-                g2d.setColor(new Color(200, 200, 200)); // Color gris por defecto
+                g2d.setColor(new Color(200, 200, 200));
             }
             g2d.fillRoundRect(0, 0, width, height, 20, 20);
 
@@ -431,23 +425,20 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Genera una clave única para el mapa de movimientos, combinando el nombre del Pokémon
-     * con el entrenador al que pertenece para evitar colisiones cuando ambos entrenadores
-     * seleccionan el mismo Pokémon.
+     * Genera una clave única para el mapa de movimientos
      */
     private String generateMapKey(String pokemonName) {
-        // La clave será: "playerName:pokemonName" o "opponentName:pokemonName"
         String prefix = isPlayerPokemon ? "player:" : "opponent:";
         return prefix + pokemonName;
     }
 
     /**
-     * Find a movement by name (mejorado para evitar NPE)
+     * Busca un movimiento por nombre
      */
     private MovementInfo getMovementByName(String name) {
         if (availableMovements == null) return null;
 
-        // Primero buscar coincidencia exacta
+        // Buscar coincidencia exacta
         for (MovementInfo movement : availableMovements.values()) {
             if (movement.getName().equals(name)) {
                 return movement;
@@ -465,7 +456,7 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Get color for a Pokemon type
+     * Obtiene un color según el tipo de Pokémon/movimiento
      */
     private Color getColorForType(String type) {
         switch (type) {
@@ -495,7 +486,7 @@ public class MovementsSelectionPanel extends JPanel {
     //==========================================================================
 
     /**
-     * Update the Pokemon information display
+     * Actualiza la información del Pokémon en pantalla
      */
     private void updatePokemonInfo() {
         if (playerPokemons.isEmpty() && opponentPokemons.isEmpty()) {
@@ -507,64 +498,59 @@ public class MovementsSelectionPanel extends JPanel {
         List<String> currentList = isPlayerPokemon ? playerPokemons : opponentPokemons;
 
         if (currentList.isEmpty()) {
-            // Switch to the other list if this one is empty
             isPlayerPokemon = !isPlayerPokemon;
             currentList = isPlayerPokemon ? playerPokemons : opponentPokemons;
             currentPokemonIndex = 0;
         }
 
-        // Update trainer label
+        // Actualizar etiqueta de entrenador
         String trainerName = isPlayerPokemon ?
                 parentGUI.getTrainer1().getNombre() :
                 parentGUI.getTrainer2().getNombre();
         trainerLabel.setText("Entrenador: " + trainerName);
         trainerLabel.setForeground(isPlayerPokemon ? PLAYER_COLOR : OPPONENT_COLOR);
 
-        // Update current Pokemon counter
+        // Actualizar contador de Pokémon actual
         currentPokemonLabel.setText("Pokémon " + (currentPokemonIndex + 1) + " de " + currentList.size());
 
-        // Get current Pokemon
+        // Obtener Pokémon actual
         String pokemonName = currentList.get(currentPokemonIndex);
 
-        // Get Pokemon info from GUI
+        // Obtener información del Pokémon desde la GUI
         PokemonInfo pokemonInfo = parentGUI.getPokemonInfo(pokemonName);
 
         if (pokemonInfo != null) {
             pokemonNameLabel.setText(pokemonInfo.getName());
-
-            // Cargar la imagen del Pokémon
             loadPokemonImage(pokemonInfo.getName());
 
-            // Set Pokemon type
+            // Configurar tipo del Pokémon
             StringBuilder typeText = new StringBuilder("Tipo: " + pokemonInfo.getPrincipalType());
             if (pokemonInfo.getSecondaryType() != null) {
                 typeText.append(" / ").append(pokemonInfo.getSecondaryType());
             }
             pokemonTypeLabel.setText(typeText.toString());
 
-            // Update selected movements
+            // Actualizar movimientos seleccionados
             updateSelectedMovements(pokemonInfo.getName());
         }
     }
 
     /**
-     * Show previous Pokemon
+     * Mostrar el Pokémon anterior
      */
     public void showPreviousPokemon() {
-        // Save current selection
+        // Guardar selección actual
         saveCurrentPokemonMovements();
 
         currentPokemonIndex--;
         List<String> currentList = isPlayerPokemon ? playerPokemons : opponentPokemons;
 
-        // Handle boundary cases
+        // Manejar casos límite
         if (currentPokemonIndex < 0) {
-            // If at the beginning of the player list and opponent list exists, go to end of opponent list
             if (isPlayerPokemon && !opponentPokemons.isEmpty()) {
                 isPlayerPokemon = false;
                 currentPokemonIndex = opponentPokemons.size() - 1;
             } else {
-                // Otherwise, stay at beginning
                 currentPokemonIndex = 0;
             }
         }
@@ -575,29 +561,24 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Show next Pokemon
+     * Mostrar el siguiente Pokémon
      */
     public void showNextPokemon() {
-        // Save current selection
+        // Guardar selección actual
         saveCurrentPokemonMovements();
 
         currentPokemonIndex++;
         List<String> currentList = isPlayerPokemon ? playerPokemons : opponentPokemons;
 
-        // Handle boundary cases
+        // Manejar casos límite
         if (currentPokemonIndex >= currentList.size()) {
-            // If at end of player list and opponent list exists, go to beginning of opponent list
             if (isPlayerPokemon && !opponentPokemons.isEmpty()) {
                 isPlayerPokemon = false;
                 currentPokemonIndex = 0;
-            }
-            // If at end of opponent list and player list exists, go to beginning of player list
-            else if (!isPlayerPokemon && !playerPokemons.isEmpty()) {
+            } else if (!isPlayerPokemon && !playerPokemons.isEmpty()) {
                 isPlayerPokemon = true;
                 currentPokemonIndex = 0;
-            }
-            // Otherwise, stay at end
-            else {
+            } else {
                 currentPokemonIndex = currentList.size() - 1;
             }
         }
@@ -608,18 +589,16 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Update navigation button states
+     * Actualiza el estado de los botones de navegación
      */
     private void updateNavigationButtons() {
         boolean hasPrevious = true;
         boolean hasNext = true;
 
-        // If at first Pokemon of player list and no opponent list
         if (isPlayerPokemon && currentPokemonIndex == 0 && opponentPokemons.isEmpty()) {
             hasPrevious = false;
         }
 
-        // If at last Pokemon of opponent list and no player list
         if (!isPlayerPokemon && currentPokemonIndex == opponentPokemons.size() - 1 && playerPokemons.isEmpty()) {
             hasNext = false;
         }
@@ -629,10 +608,10 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Save current Pokemon's movement selections
+     * Guarda los movimientos seleccionados del Pokémon actual
      */
     private void saveCurrentPokemonMovements() {
-        // The movements are already saved in the map when toggled
+        // Los movimientos ya están guardados en el mapa cuando se alternan
     }
 
     //==========================================================================
@@ -640,69 +619,53 @@ public class MovementsSelectionPanel extends JPanel {
     //==========================================================================
 
     /**
-     * Check if a movement is compatible with a Pokemon - simplified version
-     */
-    private boolean isMovementCompatible(PokemonInfo pokemon, MovementInfo movement) {
-        // For simplicity, we'll assume all movements are compatible
-        return true;
-    }
-
-    /**
-     * Get the selected movements for a Pokemon with proper isolation between trainers
+     * Obtener los movimientos seleccionados para un Pokémon
      */
     public List<MovementInfo> getSelectedMovements(String pokemonName) {
-        // Generar clave única que incluye el entrenador
         String mapKey = generateMapKey(pokemonName);
 
-        // Si no existe una entrada para este Pokémon, crear una nueva lista
         if (!selectedMovements.containsKey(mapKey)) {
             selectedMovements.put(mapKey, new ArrayList<>());
         }
-        // Devolver la lista (existente o recién creada)
         return selectedMovements.get(mapKey);
     }
 
     /**
-     * Toggle a movement's selection status
+     * Alterna el estado de selección de un movimiento
      */
     private void toggleMovementSelection(MovementInfo movement, String pokemonName) {
-        // Obtener la lista de movimientos (y asegurar que existe en el mapa)
         List<MovementInfo> moves = getSelectedMovements(pokemonName);
 
         System.out.println("Toggle movement: " + movement.getName() + " for " + pokemonName +
                 (isPlayerPokemon ? " (player)" : " (opponent)"));
         System.out.println("Current selected: " + moves.size() + " movements");
 
-        // Check if already selected
+        // Verificar si ya está seleccionado
         for (int i = 0; i < moves.size(); i++) {
             if (moves.get(i).getName().equals(movement.getName())) {
-                // Remove if already selected
+                // Eliminar si ya está seleccionado
                 moves.remove(i);
                 System.out.println("Removed movement: " + movement.getName());
 
-                // Actualizar la UI
                 updateSelectedMovements(pokemonName);
                 updateMovementOptions();
                 return;
             }
         }
 
-        // Add if not selected and there's room
+        // Agregar si no está seleccionado y hay espacio
         if (moves.size() < MAX_MOVEMENTS) {
             moves.add(movement);
             System.out.println("Added movement: " + movement.getName());
-            System.out.println("Now selected: " + moves.size() + " movements");
 
-            // Actualizar la UI
             updateSelectedMovements(pokemonName);
             updateMovementOptions();
 
-            // Notify parent GUI about movement selection
+            // Notificar a la GUI sobre la selección
             if (parentGUI != null) {
                 parentGUI.onMovementSelected(pokemonName, movement.getName());
             }
         } else {
-            // Show error if already at max
             JOptionPane.showMessageDialog(this,
                     "Un Pokémon solo puede tener " + MAX_MOVEMENTS + " movimientos.",
                     "Límite alcanzado",
@@ -711,7 +674,7 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Check if a movement is in the selected list
+     * Verifica si un movimiento está en la lista de seleccionados
      */
     private boolean isMovementSelected(MovementInfo movement, List<MovementInfo> selectedMoves) {
         for (MovementInfo selected : selectedMoves) {
@@ -724,10 +687,9 @@ public class MovementsSelectionPanel extends JPanel {
 
     /**
      * Obtiene un mapa con todos los movimientos seleccionados
-     * @return Mapa de nombre de Pokémon a lista de movimientos
      */
     public Map<String, List<MovementInfo>> getAllSelectedMovements() {
-        // Asegura que todos los Pokémon tengan una entrada en el mapa
+        // Asegurar que todos los Pokémon tengan una entrada en el mapa
         for (String pokemonName : playerPokemons) {
             String playerKey = "player:" + pokemonName;
             if (!selectedMovements.containsKey(playerKey)) {
@@ -752,7 +714,7 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Assign random compatible movements to current Pokemon
+     * Asigna movimientos aleatorios al Pokémon actual
      */
     public void assignRandomMovements() {
         List<String> currentList = isPlayerPokemon ? playerPokemons : opponentPokemons;
@@ -761,14 +723,14 @@ public class MovementsSelectionPanel extends JPanel {
         String pokemonName = currentList.get(currentPokemonIndex);
 
         if (parentGUI != null) {
-            // Let the GUI handle the random assignment and get back the selected moves
+            // Permitir que la GUI maneje la asignación aleatoria
             List<String> randomMoves = parentGUI.assignRandomMovements(pokemonName);
 
-            // Clear current selections
+            // Limpiar selecciones actuales
             List<MovementInfo> selected = getSelectedMovements(pokemonName);
             selected.clear();
 
-            // Add the new selections
+            // Agregar las nuevas selecciones
             for (String moveName : randomMoves) {
                 MovementInfo movement = getMovementByName(moveName);
                 if (movement != null) {
@@ -776,18 +738,19 @@ public class MovementsSelectionPanel extends JPanel {
                 }
             }
 
-            // Update UI
+            // Actualizar UI
             updateSelectedMovements(pokemonName);
             updateMovementOptions();
         }
     }
 
     //==========================================================================
-    // 8. VISUALIZACIÓN Y ACTUALIZACIÓN DE MOVIMIENTOS EN LA UI
+    // 8. VISUALIZACIÓN DE MOVIMIENTOS EN LA UI
     //==========================================================================
 
     /**
-     * Update the available movements display con mejor manejo cuando no hay movimientos disponibles
+     * Actualiza la visualización de movimientos disponibles
+     * Modificada para mostrar TODOS los movimientos sin filtrar
      */
     private void updateMovementOptions() {
         movementsPanel.removeAll();
@@ -804,63 +767,44 @@ public class MovementsSelectionPanel extends JPanel {
         }
 
         String pokemonName = currentList.get(currentPokemonIndex);
-        PokemonInfo pokemonInfo = parentGUI.getPokemonInfo(pokemonName);
-
-        if (pokemonInfo == null) {
-            showNoMovementsMessage("No se encontró información para " + pokemonName);
-            return;
-        }
 
         if (availableMovements == null || availableMovements.isEmpty()) {
             showNoMovementsMessage("No hay movimientos disponibles en el sistema");
-            System.err.println("ERROR: availableMovements es null o vacío");
             return;
         }
 
-        System.out.println("Movimientos disponibles en el sistema: " + availableMovements.size());
+        System.out.println("Mostrando " + availableMovements.size() + " movimientos disponibles");
 
-        // Group movements by type
+        // Agrupar movimientos por tipo sin filtrar por compatibilidad
         Map<String, List<MovementInfo>> movementsByType = new HashMap<>();
 
-        // First, filter compatible movements
+        // Agrupar todos los movimientos por tipo
         for (MovementInfo movement : availableMovements.values()) {
-            if (isMovementCompatible(pokemonInfo, movement)) {
-                String type = movement.getType();
-                if (!movementsByType.containsKey(type)) {
-                    movementsByType.put(type, new ArrayList<>());
-                }
-                movementsByType.get(type).add(movement);
+            String type = movement.getType();
+            if (!movementsByType.containsKey(type)) {
+                movementsByType.put(type, new ArrayList<>());
+            }
+            movementsByType.get(type).add(movement);
+        }
+
+        // Mostrar todos los tipos de movimientos
+        List<String> typeOrder = Arrays.asList(
+                "NORMAL", "FUEGO", "AGUA", "PLANTA", "ELECTRICO", "HIELO",
+                "LUCHA", "VENENO", "TIERRA", "VOLADOR", "PSIQUICO",
+                "ROCA", "FANTASMA", "DRAGON", "ACERO", "HADA"
+        );
+
+        // Primero mostrar tipos organizados
+        for (String type : typeOrder) {
+            if (movementsByType.containsKey(type)) {
+                displayMovementsByType(movementsByType, type, pokemonName);
+                movementsByType.remove(type);
             }
         }
 
-        // Check if we have any compatible movements
-        boolean anyMovementsAdded = false;
-
-        // Priority order: Pokemon's types first, then NORMAL, then others
-        anyMovementsAdded |= displayMovementsByType(movementsByType, pokemonInfo.getPrincipalType(), pokemonName);
-
-        if (pokemonInfo.getSecondaryType() != null) {
-            anyMovementsAdded |= displayMovementsByType(movementsByType, pokemonInfo.getSecondaryType(), pokemonName);
-        }
-
-        // Normal type moves are generally available to most Pokemon
-        anyMovementsAdded |= displayMovementsByType(movementsByType, "NORMAL", pokemonName);
-
-        // Display remaining types
-        for (String type : movementsByType.keySet()) {
-            if (!type.equals(pokemonInfo.getPrincipalType()) &&
-                    !type.equals(pokemonInfo.getSecondaryType()) &&
-                    !type.equals("NORMAL")) {
-                anyMovementsAdded |= displayMovementsByType(movementsByType, type, pokemonName);
-            }
-        }
-
-        // If no movements were added, show a message
-        if (!anyMovementsAdded) {
-            showNoMovementsMessage("No hay movimientos compatibles para " + pokemonName);
-
-            // Mostrar movimientos genéricos que cualquier Pokémon puede aprender
-            addGenericMovements(pokemonName);
+        // Mostrar tipos restantes que no estén en la lista ordenada
+        for (String type : new ArrayList<>(movementsByType.keySet())) {
+            displayMovementsByType(movementsByType, type, pokemonName);
         }
 
         movementsPanel.revalidate();
@@ -868,8 +812,7 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Display movements of a specific type
-     * @return boolean - true if any movements were added
+     * Muestra los movimientos de un tipo específico
      */
     private boolean displayMovementsByType(Map<String, List<MovementInfo>> movementsByType,
                                            String type, String pokemonName) {
@@ -877,7 +820,7 @@ public class MovementsSelectionPanel extends JPanel {
             return false;
         }
 
-        // Type header
+        // Encabezado del tipo
         JPanel typeHeader = new JPanel(new FlowLayout(FlowLayout.LEFT));
         typeHeader.setOpaque(false);
 
@@ -894,7 +837,7 @@ public class MovementsSelectionPanel extends JPanel {
 
         movementsPanel.add(typeHeader);
 
-        // Add each movement button
+        // Agregar cada botón de movimiento
         List<MovementInfo> selectedMoves = getSelectedMovements(pokemonName);
 
         for (MovementInfo movement : movementsByType.get(type)) {
@@ -921,99 +864,23 @@ public class MovementsSelectionPanel extends JPanel {
         msgLabel.setFont(new Font("Arial", Font.BOLD, 14));
         msgLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
-        JButton addGenericButton = new JButton("Añadir Movimientos Genéricos");
-        addGenericButton.setBackground(new Color(52, 152, 219));
-        addGenericButton.setForeground(Color.WHITE);
-        addGenericButton.addActionListener(e -> {
-            String pokemonName = (isPlayerPokemon ? playerPokemons : opponentPokemons).get(currentPokemonIndex);
-            addGenericMovements(pokemonName);
-            updateSelectedMovements(pokemonName);
-        });
-
         messagePanel.add(msgLabel, BorderLayout.CENTER);
-        messagePanel.add(addGenericButton, BorderLayout.SOUTH);
-
         movementsPanel.add(messagePanel);
     }
 
     /**
-     * Agrega movimientos genéricos básicos que cualquier Pokémon puede aprender
+     * Agrega movimientos genéricos básicos
      */
     private void addGenericMovements(String pokemonName) {
         System.out.println("Agregando movimientos genéricos para " + pokemonName);
 
-        // Lista de nombres de movimientos genéricos
-        String[] genericMoveNames = {"Placaje", "Arañazo", "Ataque Rápido", "Malicioso", "Gruñido"};
-
-        // Mostrar panel con movimientos genéricos
-        JPanel genericPanel = new JPanel();
-        genericPanel.setLayout(new BoxLayout(genericPanel, BoxLayout.Y_AXIS));
-        genericPanel.setBackground(new Color(70, 75, 85));
-        genericPanel.setBorder(BorderFactory.createTitledBorder(
-                BorderFactory.createLineBorder(Color.WHITE),
-                "Movimientos Genéricos",
-                TitledBorder.CENTER,
-                TitledBorder.TOP,
-                new Font("Arial", Font.BOLD, 14),
-                Color.WHITE));
-
-        for (String moveName : genericMoveNames) {
-            // Buscar el movimiento en el sistema
-            MovementInfo move = getMovementByName(moveName);
-
-            // Si no existe, crear uno básico
-            if (move == null) {
-                move = new MovementInfo(
-                        moveName,
-                        "Movimiento básico que cualquier Pokémon puede aprender.",
-                        "NORMAL",
-                        40,
-                        30,
-                        100
-                );
-            }
-
-            // Agregar el movimiento al panel
-            JPanel moveRow = new JPanel(new BorderLayout(5, 0));
-            moveRow.setBackground(new Color(60, 65, 75));
-            moveRow.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(new Color(70, 70, 70), 1),
-                    BorderFactory.createEmptyBorder(5, 5, 5, 5)));
-
-            JPanel typeIndicator = new JPanel();
-            typeIndicator.setBackground(getColorForType(move.getType()));
-            typeIndicator.setPreferredSize(new Dimension(16, 16));
-
-            JLabel nameLabel = new JLabel(move.getName());
-            nameLabel.setForeground(Color.WHITE);
-
-            final MovementInfo finalMove = move;
-            JButton addButton = new JButton("+");
-            addButton.setFont(new Font("Arial", Font.BOLD, 14));
-            addButton.setForeground(Color.WHITE);
-            addButton.setBackground(new Color(46, 204, 113));
-            addButton.setBorderPainted(false);
-            addButton.setFocusPainted(false);
-            addButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
-            addButton.addActionListener(e -> {
-                toggleMovementSelection(finalMove, pokemonName);
-            });
-
-            moveRow.add(typeIndicator, BorderLayout.WEST);
-            moveRow.add(nameLabel, BorderLayout.CENTER);
-            moveRow.add(addButton, BorderLayout.EAST);
-
-            genericPanel.add(moveRow);
-            genericPanel.add(Box.createVerticalStrut(5));
-        }
-
-        movementsPanel.add(genericPanel);
-        movementsPanel.revalidate();
-        movementsPanel.repaint();
+        // Ya no es necesario este método porque mostramos todos los movimientos
+        // Sin embargo, se mantiene por compatibilidad
+        updateMovementOptions();
     }
 
     /**
-     * Create a panel for a movement
+     * Crea un panel para un movimiento
      */
     private JPanel createMovementPanel(MovementInfo movement, String pokemonName, List<MovementInfo> selectedMoves) {
         boolean isSelected = isMovementSelected(movement, selectedMoves);
@@ -1024,13 +891,13 @@ public class MovementsSelectionPanel extends JPanel {
                 BorderFactory.createLineBorder(new Color(70, 70, 70), 1),
                 BorderFactory.createEmptyBorder(8, 8, 8, 8)));
 
-        // Left: Type indicator
+        // Indicador de tipo
         JPanel typeIndicator = new JPanel();
         typeIndicator.setBackground(getColorForType(movement.getType()));
         typeIndicator.setPreferredSize(new Dimension(16, 16));
         panel.add(typeIndicator, BorderLayout.WEST);
 
-        // Center: Movement info
+        // Información del movimiento
         JPanel infoPanel = new JPanel(new BorderLayout());
         infoPanel.setOpaque(false);
 
@@ -1051,7 +918,7 @@ public class MovementsSelectionPanel extends JPanel {
 
         panel.add(infoPanel, BorderLayout.CENTER);
 
-        // Add action on click
+        // Agregar acción al hacer clic
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -1075,7 +942,7 @@ public class MovementsSelectionPanel extends JPanel {
             }
         });
 
-        // Set tooltip with detailed info
+        // Configurar tooltip con información detallada
         panel.setToolTipText("<html><b>" + movement.getName() + "</b><br>" +
                 movement.getDescription() + "<br>" +
                 "Tipo: " + movement.getType() + "<br>" +
@@ -1087,7 +954,7 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Update the selected movements display
+     * Actualiza la visualización de movimientos seleccionados
      */
     private void updateSelectedMovements(String pokemonName) {
         selectedMovesPanel.removeAll();
@@ -1108,12 +975,12 @@ public class MovementsSelectionPanel extends JPanel {
                         BorderFactory.createLineBorder(new Color(70, 70, 70), 1),
                         BorderFactory.createEmptyBorder(5, 5, 5, 5)));
 
-                // Type indicator
+                // Indicador de tipo
                 JPanel typeIndicator = new JPanel();
                 typeIndicator.setBackground(getColorForType(movement.getType()));
                 typeIndicator.setPreferredSize(new Dimension(16, 16));
 
-                // Movement name
+                // Nombre del movimiento
                 JLabel nameLabel = new JLabel(movement.getName());
                 nameLabel.setForeground(Color.WHITE);
 
@@ -1127,7 +994,7 @@ public class MovementsSelectionPanel extends JPanel {
                 removeButton.addActionListener(e -> {
                     moves.remove(movement);
                     updateSelectedMovements(pokemonName);
-                    updateMovementOptions(); // Refresh movement selection panel
+                    updateMovementOptions();
                 });
 
                 moveRow.add(typeIndicator, BorderLayout.WEST);
@@ -1148,7 +1015,7 @@ public class MovementsSelectionPanel extends JPanel {
     //==========================================================================
 
     /**
-     * Método para volver a la pantalla de selección de Pokémon
+     * Método para volver a la pantalla anterior
      */
     public void goBack() {
         int option = JOptionPane.showConfirmDialog(
@@ -1164,11 +1031,11 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Finalizar la selección de movimientos
+     * Finaliza la selección de movimientos y los aplica a los Pokémon
      */
     public void finishMovementSelection() {
         if (parentGUI != null) {
-            System.out.println("=== VERIFICANDO MOVIMIENTOS SELECCIONADOS ===");
+            System.out.println("=== APLICANDO MOVIMIENTOS SELECCIONADOS ===");
 
             // Recorre cada Pokémon y aplica sus movimientos
             for (Map.Entry<String, List<MovementInfo>> entry : selectedMovements.entrySet()) {
@@ -1185,10 +1052,26 @@ public class MovementsSelectionPanel extends JPanel {
                 String trainerType = parts[0]; // "player" o "opponent"
                 String pokemonName = parts[1];
 
-                // Imprime información de depuración
+                // Imprimir información de depuración
                 System.out.println("Pokémon: " + pokemonName + " (" + trainerType + ") | Movimientos: " + moves.size());
 
-                // Convierte MovementInfo a nombres de movimientos
+                // Si no hay movimientos seleccionados, asignar movimientos aleatorios
+                if (moves.isEmpty()) {
+                    System.out.println("⚠️ No hay movimientos seleccionados para " + pokemonName + ". Asignando movimientos aleatorios.");
+                    List<String> randomMoves = parentGUI.assignRandomMovements(pokemonName);
+                    moves.clear();
+
+                    // Convertir los nombres a MovementInfo
+                    for (String moveName : randomMoves) {
+                        MovementInfo moveInfo = getMovementByName(moveName);
+                        if (moveInfo != null) {
+                            moves.add(moveInfo);
+                            System.out.println(" + Añadido movimiento aleatorio: " + moveName);
+                        }
+                    }
+                }
+
+                // Convertir MovementInfo a nombres de movimientos
                 List<String> moveNames = new ArrayList<>();
                 for (MovementInfo move : moves) {
                     moveNames.add(move.getName());
@@ -1196,13 +1079,45 @@ public class MovementsSelectionPanel extends JPanel {
                 }
 
                 // Aplica los movimientos al Pokémon específico en el modelo
-                if (trainerType.equals("player")) {
-                    parentGUI.applyMovementsToTeam(pokemonName, moveNames, true);
+                boolean isPlayerTeam = trainerType.equals("player");
+                boolean success = parentGUI.applyMovementsToTeam(pokemonName, moveNames, isPlayerTeam);
+
+                if (success) {
+                    System.out.println("✅ Movimientos aplicados correctamente a " + pokemonName);
                 } else {
-                    parentGUI.applyMovementsToTeam(pokemonName, moveNames, false);
+                    System.out.println("❌ Error al aplicar movimientos a " + pokemonName);
                 }
             }
+
+            // Asegurarse de que todos los Pokémon tengan al menos un movimiento
+            ensureAllPokemonHaveMovements();
+
             System.out.println("==========================================");
+        }
+    }
+
+    /**
+     * Asegura que todos los Pokémon tengan al menos un movimiento
+     */
+    private void ensureAllPokemonHaveMovements() {
+        // Verificar Pokémon del jugador
+        for (String pokemonName : playerPokemons) {
+            String mapKey = "player:" + pokemonName;
+            if (!selectedMovements.containsKey(mapKey) || selectedMovements.get(mapKey).isEmpty()) {
+                List<String> randomMoves = parentGUI.assignRandomMovements(pokemonName);
+                System.out.println("🔄 Asignando movimientos aleatorios a " + pokemonName + " (jugador)");
+                parentGUI.applyMovementsToTeam(pokemonName, randomMoves, true);
+            }
+        }
+
+        // Verificar Pokémon del oponente
+        for (String pokemonName : opponentPokemons) {
+            String mapKey = "opponent:" + pokemonName;
+            if (!selectedMovements.containsKey(mapKey) || selectedMovements.get(mapKey).isEmpty()) {
+                List<String> randomMoves = parentGUI.assignRandomMovements(pokemonName);
+                System.out.println("🔄 Asignando movimientos aleatorios a " + pokemonName + " (oponente)");
+                parentGUI.applyMovementsToTeam(pokemonName, randomMoves, false);
+            }
         }
     }
 
@@ -1211,7 +1126,7 @@ public class MovementsSelectionPanel extends JPanel {
     //==========================================================================
 
     /**
-     * Create a styled button
+     * Crea un botón con estilo
      */
     private JButton createStyledButton(String text, Color color) {
         JButton button = new JButton(text);
@@ -1222,7 +1137,7 @@ public class MovementsSelectionPanel extends JPanel {
         button.setFont(new Font("Arial", Font.BOLD, 14));
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        // Add hover effect
+        // Agregar efecto hover
         button.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
@@ -1243,7 +1158,7 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     /**
-     * Limit a string's length
+     * Limita la longitud de una cadena
      */
     private String limitString(String input, int maxLength) {
         if (input == null) return "";
@@ -1252,23 +1167,9 @@ public class MovementsSelectionPanel extends JPanel {
     }
 
     // Getters para los botones
-    public JButton getPrevButton() {
-        return prevButton;
-    }
-
-    public JButton getNextPokemonButton() {
-        return nextButton;
-    }
-
-    public JButton getGoBackButton() {
-        return backButton;
-    }
-
-    public JButton getSelectItemsButton() {
-        return chooseItemsButton;
-    }
-
-    public JButton getAssignRandomMovementsButton() {
-        return randomButton;
-    }
+    public JButton getPrevButton() { return prevButton; }
+    public JButton getNextPokemonButton() { return nextButton; }
+    public JButton getGoBackButton() { return backButton; }
+    public JButton getSelectItemsButton() { return chooseItemsButton; }
+    public JButton getAssignRandomMovementsButton() { return randomButton; }
 }
