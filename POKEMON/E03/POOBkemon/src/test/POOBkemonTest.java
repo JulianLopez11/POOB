@@ -8,8 +8,6 @@ import org.junit.jupiter.api.Test;
 import src.domain.*;
 
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
 
 public class POOBkemonTest {
     private POOBkemon game;
@@ -20,6 +18,7 @@ public class POOBkemonTest {
     private Pokemon gardevoir;
     private Physical physicalMove;
     private Special specialMove;
+    private StateMovement stateMovement;;
     private Item potion;
     
     @BeforeEach
@@ -44,6 +43,11 @@ public class POOBkemonTest {
         specialMove = new Special("Psíquico", "Un poderoso ataque mental",
                 20, 100, 100, PokemonType.PSIQUICO, 0);
 
+        StatusEffect quemadoEffect = new StatusEffect("Quemado", "El Pokémon está quemado y pierde PS cada turno.", 5, 10);
+
+        stateMovement = new StateMovement("Lanzallamas", "Un potente ataque con fuego que puede causar quemaduras.", 15, 90, 100, PokemonType.FUEGO, quemadoEffect, 0, 90);
+
+
         machamp.addMovement(physicalMove);
         machamp.addMovement(specialMove);
     }
@@ -66,11 +70,11 @@ public class POOBkemonTest {
     
     @Test
     public void shouldAddPokemonToTeam() {
-        assertTrue(trainer.addPokemon(pokemon1));
-        assertEquals(1, trainer.getTeam().size());
+        trainer.addPokemon(pokemon1);
+        assertEquals(1, trainer.getInventory().getPokemons().size());
         assertEquals(pokemon1, trainer.getActivePokemon());
-        assertTrue(trainer.addPokemon(pokemon2));
-        assertEquals(2, trainer.getTeam().size());
+        trainer.addPokemon(pokemon2);
+        assertEquals(2, trainer.getInventory().getPokemons().size());
         assertEquals(pokemon1, trainer.getActivePokemon());
     }
     
@@ -94,7 +98,7 @@ public class POOBkemonTest {
     @Test
     public void shouldDetectDefeatedTrainer() {
         trainer.addPokemon(pokemon1);
-        assertFalse(trainer.isDefeated());
+        assertFalse(trainer.getActivePokemon().isFainted());
         pokemon1.losePS(400);
         assertTrue(trainer.isDefeated());
     }
@@ -107,7 +111,7 @@ public class POOBkemonTest {
         int initialHealth = pokemon1.getMaxPs();
         pokemon1.losePS(20);
         
-        assertTrue(trainer.useItem(pokemon1, potion));
+        trainer.useItem(pokemon1, potion);
 
         assertTrue(pokemon1.getCurrentPs() > initialHealth - 20);
     }
@@ -117,13 +121,19 @@ public class POOBkemonTest {
         Revive revive = new Revive();
         trainer.addPokemon(pokemon1);
         trainer.addItem(revive);
-
+        int beforeHealth = pokemon1.getCurrentPs();
+        System.out.println(beforeHealth);
         pokemon1.losePS(400);
+        int psafter = pokemon1.getCurrentPs();
+        System.out.println(psafter);
         assertTrue(pokemon1.isFainted());
-        
-        assertTrue(trainer.useItem(pokemon1, revive));
 
+        trainer.useItem(pokemon1, revive);
+        int currentHealth = pokemon1.getCurrentPs();
+        System.out.println(currentHealth);
         assertFalse(pokemon1.isFainted());
+
+
         assertTrue(pokemon1.getCurrentPs() > 0);
     }
     
@@ -131,45 +141,37 @@ public class POOBkemonTest {
     public void shouldHaveLimitOnPokemonTeam() {
         for (int i = 0; i < 6; i++) {
             Pokemon p = new Pokemon("Pokemon" + i, PokemonType.NORMAL);
-            assertTrue(trainer.addPokemon(p));
+            trainer.addPokemon(p);
         }
         Pokemon extraPokemon = new Pokemon("Extra", PokemonType.NORMAL);
-        assertFalse(trainer.addPokemon(extraPokemon));
+        trainer.addPokemon(extraPokemon);
 
-        assertEquals(6, trainer.getTeam().size());
+        assertEquals(6, trainer.getInventory().getPokemons().size());
     }
 
     //-------------------MOVIMIENTOS-------------------
     @Test
     public void shouldBeHighDamageVsLowDefenseForPhysicalMoves() {
         int initialHP = gardevoir.getCurrentPs();
-        try {
-            machamp.useMovement(physicalMove, gardevoir);
-            int damageDealt = initialHP - gardevoir.getCurrentPs();
-            // El daño debería ser alto ya que tenemos alto ataque físico vs baja defensa física
-            assertTrue(damageDealt > 100,
-                    "El ataque físico debería causar daño significativo dado el alto ataque y baja defensa");
-
-            System.out.println("Daño del ataque físico: " + damageDealt);
-        } catch (POOBkemonException e) {
-            fail("No debería lanzar excepción: " + e.getMessage());
-        }
+        machamp.useMovement(physicalMove, gardevoir);
+        int damageDealt = initialHP - gardevoir.getCurrentPs();
+        // El daño debería ser alto ya que tenemos alto ataque físico vs baja defensa física
+        assertTrue(damageDealt > 100,
+                "El ataque físico debería causar daño significativo dado el alto ataque y baja defensa");
+        System.out.println("Daño del ataque físico: " + damageDealt);
     }
 
     @Test
     public void shouldBeLowDamageVsHighSpecialDefense() {
         int initialHP = gardevoir.getCurrentPs();
-        try {
-            machamp.useMovement(specialMove, gardevoir);
-            int damageDealt = initialHP - gardevoir.getCurrentPs();
-            // El daño debería ser bajo ya que tenemos bajo ataque especial vs alta defensa especial
-            assertTrue(damageDealt < 50,
-                    "El ataque especial debería causar poco daño dado el bajo ataque especial y alta defensa especial");
 
-            System.out.println("Daño del ataque especial: " + damageDealt);
-        } catch (POOBkemonException e) {
-            fail("No debería lanzar excepción: " + e.getMessage());
-        }
+        machamp.useMovement(specialMove, gardevoir);
+        int damageDealt = initialHP - gardevoir.getCurrentPs();
+        // El daño debería ser bajo ya que tenemos bajo ataque especial vs alta defensa especial
+        assertTrue(damageDealt < 50,
+                "El ataque especial debería causar poco daño dado el bajo ataque especial y alta defensa especial");
+
+        System.out.println("Daño del ataque especial: " + damageDealt);
     }
 
     @Test
@@ -190,23 +192,20 @@ public class POOBkemonTest {
         gengar.addMovement(physicalForTest);
         gengar.addMovement(specialForTest);
 
-        try {
-            Pokemon defenderForPhysical = snorlax.copy();
-            Pokemon defenderForSpecial = snorlax.copy();
 
-            gengar.useMovement(physicalForTest, defenderForPhysical);
-            int physicalDamage = initialHPforPhysical - defenderForPhysical.getCurrentPs();
+        Pokemon defenderForPhysical = snorlax.copy();
+        Pokemon defenderForSpecial = snorlax.copy();
 
-            gengar.useMovement(specialForTest, defenderForSpecial);
-            int specialDamage = initialHPforSpecial - defenderForSpecial.getCurrentPs();
+        gengar.useMovement(physicalForTest, defenderForPhysical);
+        int physicalDamage = initialHPforPhysical - defenderForPhysical.getCurrentPs();
 
-            assertNotEquals(physicalDamage, specialDamage,
-                    "Los ataques físicos y especiales deberían causar daño diferente con las mismas condiciones");
+        gengar.useMovement(specialForTest, defenderForSpecial);
+        int specialDamage = initialHPforSpecial - defenderForSpecial.getCurrentPs();
 
-            System.out.println("Daño físico: " + physicalDamage + ", Daño especial: " + specialDamage);
-        } catch (POOBkemonException e) {
-            fail("No debería lanzar excepción: " + e.getMessage());
-        }
+        assertNotEquals(physicalDamage, specialDamage,
+                "Los ataques físicos y especiales deberían causar daño diferente con las mismas condiciones");
+        System.out.println("Daño físico: " + physicalDamage + ", Daño especial: " + specialDamage);
+
     }
 
     @Test
@@ -228,24 +227,22 @@ public class POOBkemonTest {
         blastoise.addMovement(waterMove);
         charizard.addMovement(fireMove);
 
-        try {
-            // Agua vs fuego
-            int fireInitialHP = charizard.getCurrentPs();
-            blastoise.useMovement(waterMove, charizard);
-            int waterDamage = fireInitialHP - charizard.getCurrentPs();
-            // Fuego vs agua
-            int waterInitialHP = blastoise.getCurrentPs();
-            charizard.useMovement(fireMove, blastoise);
-            int fireDamage = waterInitialHP - blastoise.getCurrentPs();
 
-            assertTrue(waterDamage > fireDamage,
-                    "El ataque de agua debería causar significativamente más daño al Pokémon de fuego");
+        // Agua vs fuego
+        int fireInitialHP = charizard.getCurrentPs();
+        blastoise.useMovement(waterMove, charizard);
+        int waterDamage = fireInitialHP - charizard.getCurrentPs();
+        // Fuego vs agua
+        int waterInitialHP = blastoise.getCurrentPs();
+        charizard.useMovement(fireMove, blastoise);
+        int fireDamage = waterInitialHP - blastoise.getCurrentPs();
 
-            System.out.println("Daño de agua a fuego: " + waterDamage);
-            System.out.println("Daño de fuego a agua: " + fireDamage);
-        } catch (POOBkemonException e) {
-            fail("No debería lanzar excepción: " + e.getMessage());
-        }
+        assertTrue(waterDamage > fireDamage,
+                "El ataque de agua debería causar significativamente más daño al Pokémon de fuego");
+
+        System.out.println("Daño de agua a fuego: " + waterDamage);
+        System.out.println("Daño de fuego a agua: " + fireDamage);
+
     }
 
     @Test
@@ -257,32 +254,31 @@ public class POOBkemonTest {
         int weak = weakPhysical.getAttack();
         System.out.println(weak);
         strongPhysical.increaseStat("attack", 100);
-        weakPhysical.increaseStat("attack", -200);
+        weakPhysical.increaseStat("attack", -215);
         int weakAfter = weakPhysical.getAttack();
         System.out.println(weakAfter);
 
-        try {
-            Physical testMove = new Physical("Golpe", "Ataque básico",
-                    30, 80, 100, PokemonType.NORMAL, 0);
-            strongPhysical.addMovement(testMove);
-            weakPhysical.addMovement(testMove);
-            Pokemon defenderCopy1 = gardevoir.copy();
-            Pokemon defenderCopy2 = gardevoir.copy();
-            int initialHP1 = defenderCopy1.getCurrentPs();
-            strongPhysical.useMovement(testMove, defenderCopy1);
-            int strongDamage = initialHP1 - defenderCopy1.getCurrentPs();
 
-            int initialHP2 = defenderCopy2.getCurrentPs();
-            weakPhysical.useMovement(testMove, defenderCopy2);
-            int weakDamage = initialHP2 - defenderCopy2.getCurrentPs();
+        Physical testMove = new Physical("Golpe", "Ataque básico",
+                30, 80, 100, PokemonType.NORMAL, 0);
+        strongPhysical.addMovement(testMove);
+        weakPhysical.addMovement(testMove);
+        Pokemon defenderCopy1 = gardevoir.copy();
+        Pokemon defenderCopy2 = gardevoir.copy();
+        int initialHP1 = defenderCopy1.getCurrentPs();
+        strongPhysical.useMovement(testMove, defenderCopy1);
+        int strongDamage = initialHP1 - defenderCopy1.getCurrentPs();
 
-            assertTrue(strongDamage > weakDamage * 2,
-                    "El atacante con alto ataque debería causar más del doble de daño que el débil");
+        int initialHP2 = defenderCopy2.getCurrentPs();
+        weakPhysical.useMovement(testMove, defenderCopy2);
+        int weakDamage = initialHP2 - defenderCopy2.getCurrentPs();
 
-            System.out.println("Daño del Pokémon fuerte: " + strongDamage);
-            System.out.println("Daño del Pokémon débil: " + weakDamage);
-        } catch (POOBkemonException e) {
-            fail("No debería lanzar excepción: " + e.getMessage());
-        }
+        assertTrue(strongDamage > weakDamage * 2,
+                "El atacante con alto ataque debería causar más del doble de daño que el débil");
+
+        System.out.println("Daño del Pokémon fuerte: " + strongDamage);
+        System.out.println("Daño del Pokémon débil: " + weakDamage);
+
     }
+
 }

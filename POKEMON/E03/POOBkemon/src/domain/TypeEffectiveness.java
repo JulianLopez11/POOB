@@ -29,7 +29,7 @@ public interface TypeEffectiveness {
         /* VOLADOR */   { 0.5, 1.0, 0.5, 1.0, 0.5,  1.0,  1.0, 1.0, 1.0,  2.0,  1.0,   2.0,  1.0,  0.5,  1.0,   1.0,   1.0,   1.0 },
     };
 
-    public int doAttackTo(Pokemon attacker, Pokemon target);
+    public int doAttackTo(Pokemon attacker, Pokemon target) throws POOBkemonException;
 
     public double getMultiplicator(PokemonType defender);
 }

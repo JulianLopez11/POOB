@@ -2,15 +2,17 @@ package src.domain;
 
 
 import java.awt.*;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.io.Serializable;
 
 
 
 /**
  * Clase que representa a un entrenador Pokémon
  */
-public class Trainer {
+public class Trainer implements Serializable {
     protected String nombre;
     protected Color color;
     protected List<Pokemon> team;
@@ -29,6 +31,7 @@ public class Trainer {
         team = new ArrayList<>();
     }
 
+
     /**
      * Añade un Pokémon al equipo del entrenador
      *
@@ -36,9 +39,9 @@ public class Trainer {
      * @return true si se añadió correctamente, false si el equipo está lleno
      */
     public boolean addPokemon(Pokemon pokemon) {
-        if (team.size() < 6) {
-            team.add(pokemon);
-            if (team.size() == 1) {
+        if (inventory.getPokemons().size() < 6) {
+            inventory.addPokemon(pokemon);
+            if (inventory.getPokemons().size() == 1) {
                 activePokemon = pokemon;
             }
             return true;
@@ -53,15 +56,15 @@ public class Trainer {
      * @return true si se cambió correctamente, false en caso contrario
      */
     public boolean switchPokemon(Pokemon pokemon) {
-        if (team.contains(pokemon)) {
-            Pokemon newActive = pokemon;
-            if (newActive.isFainted()) {
-                return false;
-            }
-            activePokemon = newActive;
-            return true;
+        if (pokemon.isFainted()) return false;
+        setPokemonInUse(pokemon);
+        return true;
+    }
+
+    public void setPokemonInUse(Pokemon pokemonNew){
+        if (pokemonNew != null && pokemonNew.isAlive()){
+            activePokemon = pokemonNew;
         }
-        return false;
     }
 
     /**
@@ -81,7 +84,10 @@ public class Trainer {
      * @return true si se usó correctamente, false en caso contrario
      */
     public boolean useItem(Pokemon pokemon , Item item) {
-        inventory.useItem(pokemon,item);
+        if(item == null || pokemon == null) {
+            return false;
+        }
+        inventory.useItem(pokemon, item);
         return true;
     }
 

@@ -1,8 +1,9 @@
 package src.domain;
 
+import java.io.Serializable;
 import java.util.*;
 
-public class Inventory {
+public class Inventory implements Serializable {
 
     private final int capacity = 10;
     private TreeMap<String,Pokemon> pokemons = new TreeMap<>();
@@ -32,7 +33,7 @@ public class Inventory {
     }
 
 
-    public void removeItem(Item item) {
+    public void removeItem(Item item) throws POOBkemonException {
         String itemName = item.getName();
         if (!items.containsKey(itemName)) throw new POOBkemonException(POOBkemonException.INVALID_ITEM);
         items.remove(itemName);
@@ -86,9 +87,21 @@ public class Inventory {
     public ArrayList<Pokemon> getAlivePokemons(Pokemon pok){
         ArrayList<Pokemon> poke= new ArrayList<Pokemon>();
         for(Pokemon p: pokemons.values()){
-            if(p.isAlive() && !p.equals(pok)) poke.add(p);
+            if(p.isAlive()) poke.add(p);
         }
         return poke;
+    }
+
+    public ArrayList<Pokemon> getAlivePokemons(){
+        ArrayList<Pokemon> poke= new ArrayList<Pokemon> ();
+        for(Pokemon p: pokemons.values()){
+            if(p.isAlive()) poke.add(p);
+        }
+        return poke;
+    }
+
+    public boolean isDefeated(){
+        return getAlivePokemons().size() > 0;
     }
 
     //-------------------BOOLEAN-------------------

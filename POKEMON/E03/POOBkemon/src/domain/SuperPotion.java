@@ -1,10 +1,12 @@
 package src.domain;
 
+import java.io.Serializable;
+
 /**
  * Clase que representa una superpoción en el juego
  * Restaura una cantidad media de PS
  */
-public class SuperPotion extends Potion {
+public class SuperPotion extends Potion implements Serializable {
     /**
      * Constructor por defecto para una superpoción
      * Restaura 50 PS

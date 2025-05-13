@@ -58,6 +58,7 @@ public class POOBkemonGUI extends JFrame {
 
     public POOBkemonGUI() {
         pooBkemon = new POOBkemon();
+        pooBkemon=pooBkemon.deserializateGame();
         prepareElements();
         prepareActions();
     }
@@ -1312,7 +1313,12 @@ public class POOBkemonGUI extends JFrame {
             if (currentItems != null) {
                 HashMap<String,Item> itemsCopy = new HashMap<>(currentItems);  // Copia para evitar ConcurrentModificationException
                 for (Item item : itemsCopy.values()) {
-                    trainer.getInventory().removeItem(item);
+                    try {
+                        trainer.getInventory().removeItem(item);
+                    }catch (POOBkemonException e){
+                        System.err.println("Error al eliminar el item: " + item.getName());
+                        e.printStackTrace();
+                    }
                 }
             }
         } else {
@@ -1388,7 +1394,7 @@ public class POOBkemonGUI extends JFrame {
      */
     public HashMap<String, Movement> createDefaultMovements() {
         HashMap<String, Movement> finalMovements = new HashMap<>();
-        HashMap<String, Movement> arrayMovements = pooBkemon.getDefaultMovementsMap();
+        TreeMap<String, Movement> arrayMovements = pooBkemon.getDefaultMovementsMap();
         for (Map.Entry<String, Movement> entry : arrayMovements.entrySet()) {
             String key = entry.getKey();
             Movement value = entry.getValue();
@@ -1401,7 +1407,8 @@ public class POOBkemonGUI extends JFrame {
      * Obtiene el entrenador del jugador 1
      */
     public Trainer getTrainer1() {
-        Trainer trainer1 = pooBkemon.getTrainers().get(0);
+        // Obtiene el primer entrenador del TreeMap
+        Trainer trainer1 = pooBkemon.getTrainers().firstEntry().getValue();
         return trainer1;
     }
 
@@ -1409,7 +1416,8 @@ public class POOBkemonGUI extends JFrame {
      * Obtiene el entrenador del jugador 2
      */
     public Trainer getTrainer2() {
-        Trainer trainer2 = pooBkemon.getTrainers().get(1);
+        // Obtiene el segundo entrenador del TreeMap
+        Trainer trainer2 = (Trainer) pooBkemon.getTrainers().values().toArray()[1];
         return trainer2;
     }
 

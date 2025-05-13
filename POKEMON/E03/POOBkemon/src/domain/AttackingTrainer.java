@@ -20,7 +20,6 @@ public class AttackingTrainer extends MachineTrainer {
         if (bestAttackMovement != null){
             return bestAttackMovement;
         }
-
         return activePokemon.aleatoryMovement(target);
     }
 }

@@ -123,8 +123,13 @@ public class Pokemon implements Serializable {
 
     //-------------------USER-------------------
     public int useMovement(Movement movimiento, Pokemon target) {
-        int damage = movimiento.doAttackTo(this, target);
-        return damage;
+        try {
+            int damage = movimiento.doAttackTo(this, target);
+            return damage;
+        }catch (POOBkemonException e){
+            System.out.println("Error en el ataque");
+        }
+        return 0;
     }
 
     public void applyStatusEffects() throws POOBkemonException {

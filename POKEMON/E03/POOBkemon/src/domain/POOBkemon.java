@@ -1,4 +1,5 @@
 package src.domain;
+import com.sun.source.tree.Tree;
 import src.presentation.POOBkemonGUI;
 
 import javax.swing.Timer.*;
@@ -14,188 +15,383 @@ import java.awt.event.*;
  * @version 1.0
  * @since 2025-05-04
  */
-public class POOBkemon {
-    private ArrayList<Trainer> trainers = new ArrayList<>();
-    Trainer trainer = new Trainer("Jugador 1", Color.RED);
-    Trainer trainer2 = new Trainer("Jugador 2", Color.ORANGE);
+public class POOBkemon implements Serializable{
+
+    private TreeMap<String, Trainer> trainers = new TreeMap<>();
     private TreeMap<String, Pokemon> pokedex = new TreeMap<>();
-    private HashMap<String, Movement> defaultMovementsMap = new HashMap<>();
-    private HashMap<String, Item> defaultItemsMap = new HashMap<>();
-    private boolean gameInProgress;
-    private boolean gamePaused;
-    private boolean gameOver;
-    private int currentTrainerIndex = 0;
-    private static final int TURN_TIME_LIMIT = 20;
+    private TreeMap<String, Movement> defaultMovementsMap = new TreeMap<>();
+    private TreeMap<String, Item> defaultItemsMap = new TreeMap<>();
 
     public POOBkemon() {
-        trainers.add(trainer);
-        trainers.add(trainer2);
-        defaultPokemons();
-        defaultItems();
-        defaultMovements();
+        defaultGame();
+        serializateGame();
     }
 
-    public void defaultPokemons() {
+    public void defaultGame() {
         pokedex.clear();
-        Pokemon venusaur = new Pokemon("Venasur",100,364,289,328,291,328,284,PokemonType.PLANTA,PokemonType.VENENO,3);
-        Pokemon charizard = new Pokemon("Charizard",90,360,293,348,280,295,328,PokemonType.FUEGO,PokemonType.VOLADOR,6);
-        Pokemon blastoise = new Pokemon("Blastoise",100,362,291,295,328,339,280,PokemonType.AGUA,null,9);
-        Pokemon raichu = new Pokemon("Raichu",100,324,306,306,229,284,350,PokemonType.ELECTRICO,null,26);
-        Pokemon machamp = new Pokemon("Machamp",100,384,394,251,284,295,229,PokemonType.LUCHA,null,68);
-        Pokemon gengar = new Pokemon("Gengar",100,324,251,394,240,273,350,PokemonType.FANTASMA,PokemonType.VENENO,94);
-        Pokemon dragonite = new Pokemon("Dragonite",100,386,403,328,317,328,284,PokemonType.DRAGON,PokemonType.VOLADOR,149);
-        Pokemon togetic = new Pokemon("Togetic",100,314,196,284,295,339,196,PokemonType.HADA,PokemonType.VOLADOR,176);
-        Pokemon donphan = new Pokemon("Donphan",100,384,372,240,372,240,218,PokemonType.TIERRA,null,232);
-        Pokemon tyranitar = new Pokemon("Tyranitar",100,404,403,317,350,328,243,PokemonType.ROCA,PokemonType.SINIESTRO,248);
-        Pokemon snorlax = new Pokemon("Snorlax",100,524,350,251,251,350,174,PokemonType.NORMAL,null,143);
-        Pokemon delibird = new Pokemon("Delibird",100,294,229,251,207,207,273,PokemonType.HIELO,PokemonType.VOLADOR,225);
-        Pokemon gardevoir = new Pokemon("Gardevoir",100,340,251,383,251,361,284,PokemonType.PSIQUICO,PokemonType.HADA,282);
-        Pokemon metagross = new Pokemon("Metagross",100,364,404,317,394,306,262,PokemonType.ACERO,PokemonType.PSIQUICO,376);
-        Pokemon blaziken = new Pokemon("Blaziken",100,364,372,328,328,328,291,PokemonType.FUEGO,PokemonType.LUCHA,257);
-        Pokemon gyarados = new Pokemon("Gyarados",100,364,372,328,328,328,291,PokemonType.AGUA,PokemonType.VOLADOR,130);
-        Pokemon hooh = new Pokemon("Ho-oh",100,384,403,328,328,328,291,PokemonType.FUEGO,PokemonType.VOLADOR,250);
-        Pokemon mrmime = new Pokemon("Mr. Mime",100,324,251,394,240,273,350,PokemonType.PSIQUICO,PokemonType.HADA,122);
-        Pokemon slaking = new Pokemon("Slaking",100,524,350,251,251,350,174,PokemonType.NORMAL,null,289);
-        Pokemon golduck = new Pokemon("Golduck",100,364,372,328,328,328,291,PokemonType.AGUA,null,55);
+        Pokemon venusour = new Pokemon("Venusour", 100, 364, 289, 328, 291, 328, 284, PokemonType.PLANTA, PokemonType.VENENO, 3);
+        Pokemon charizard = new Pokemon("Charizard", 90, 360, 293, 348, 280, 295, 328, PokemonType.FUEGO, PokemonType.VOLADOR, 6);
+        Pokemon blastoise = new Pokemon("Blastoise", 100, 362, 291, 295, 328, 339, 280, PokemonType.AGUA, null, 9);
+        Pokemon raichu = new Pokemon("Raichu", 100, 324, 306, 306, 229, 284, 350, PokemonType.ELECTRICO, null, 26);
+        Pokemon machamp = new Pokemon("Machamp", 100, 384, 394, 251, 284, 295, 229, PokemonType.LUCHA, null, 68);
+        Pokemon gengar = new Pokemon("Gengar", 100, 324, 251, 394, 240, 273, 350, PokemonType.FANTASMA, PokemonType.VENENO, 94);
+        Pokemon dragonite = new Pokemon("Dragonite", 100, 386, 403, 328, 317, 328, 284, PokemonType.DRAGON, PokemonType.VOLADOR, 149);
+        Pokemon togetic = new Pokemon("Togetic", 100, 314, 196, 284, 295, 339, 196, PokemonType.HADA, PokemonType.VOLADOR, 176);
+        Pokemon donphan = new Pokemon("Donphan", 100, 384, 372, 240, 372, 240, 218, PokemonType.TIERRA, null, 232);
+        Pokemon tyranitar = new Pokemon("Tyranitar", 100, 404, 403, 317, 350, 328, 243, PokemonType.ROCA, PokemonType.SINIESTRO, 248);
+        Pokemon snorlax = new Pokemon("Snorlax", 100, 524, 350, 251, 251, 350, 174, PokemonType.NORMAL, null, 143);
+        Pokemon delibird = new Pokemon("Delibird", 100, 294, 229, 251, 207, 207, 273, PokemonType.HIELO, PokemonType.VOLADOR, 225);
+        Pokemon gardevoir = new Pokemon("Gardevoir", 100, 340, 251, 383, 251, 361, 284, PokemonType.PSIQUICO, PokemonType.HADA, 282);
+        Pokemon metagross = new Pokemon("Metagross", 100, 364, 404, 317, 394, 306, 262, PokemonType.ACERO, PokemonType.PSIQUICO, 376);
+        Pokemon blaziken = new Pokemon("Blaziken", 100, 364, 372, 328, 328, 328, 291, PokemonType.FUEGO, PokemonType.LUCHA, 257);
+        Pokemon gyarados = new Pokemon("Gyarados", 100, 364, 372, 328, 328, 328, 291, PokemonType.AGUA, PokemonType.VOLADOR, 130);
+        Pokemon hooh = new Pokemon("Ho-Oh", 100, 384, 403, 328, 328, 328, 291, PokemonType.FUEGO, PokemonType.VOLADOR, 250);
+        Pokemon mrmime = new Pokemon("Mr Mime", 100, 324, 251, 394, 240, 273, 350, PokemonType.PSIQUICO, PokemonType.HADA, 122);
+        Pokemon slaking = new Pokemon("Slaking", 100, 524, 350, 251, 251, 350, 174, PokemonType.NORMAL, null, 289);
+        Pokemon golduck = new Pokemon("Golduck", 100, 364, 372, 328, 328, 328, 291, PokemonType.AGUA, null, 55);
 
-        pokedex.put(charizard.getName(), charizard);
-        pokedex.put(blastoise.getName(), blastoise);
-        pokedex.put(venusaur.getName(), venusaur);
-        pokedex.put(raichu.getName(), raichu);
-        pokedex.put(gengar.getName(), gengar);
-        pokedex.put(snorlax.getName(), snorlax);
-        pokedex.put(delibird.getName(), delibird);
-        pokedex.put(donphan.getName(), donphan);
-        pokedex.put(dragonite.getName(), dragonite);
-        pokedex.put(gardevoir.getName(), gardevoir);
-        pokedex.put(machamp.getName(), machamp);
-        pokedex.put(metagross.getName(), metagross);
-        pokedex.put(togetic.getName(), togetic);
-        pokedex.put(tyranitar.getName(), tyranitar);
-        pokedex.put(blaziken.getName(), blaziken);
-        pokedex.put(golduck.getName(), golduck);
-        pokedex.put(gyarados.getName(),gyarados);
-        pokedex.put(hooh.getName(), hooh);
-        pokedex.put(mrmime.getName(),mrmime);
-        pokedex.put(slaking.getName(),slaking);
-    }
+        Pokemon venusour1 = new Pokemon("Venusur", 100, 364, 289, 328, 291, 328, 284, PokemonType.PLANTA, PokemonType.VENENO, 3);
+        Pokemon charizard1 = new Pokemon("Charizard", 90, 360, 293, 348, 280, 295, 328, PokemonType.FUEGO, PokemonType.VOLADOR, 6);
+        Pokemon blastoise1 = new Pokemon("Blastoise", 100, 362, 291, 295, 328, 339, 280, PokemonType.AGUA, null, 9);
+        Pokemon raichu1 = new Pokemon("Raichu", 100, 324, 306, 306, 229, 284, 350, PokemonType.ELECTRICO, null, 26);
+        Pokemon machamp1 = new Pokemon("Machamp", 100, 384, 394, 251, 284, 295, 229, PokemonType.LUCHA, null, 68);
+        Pokemon gengar1 = new Pokemon("Gengar", 100, 324, 251, 394, 240, 273, 350, PokemonType.FANTASMA, PokemonType.VENENO, 94);
+        Pokemon dragonite1 = new Pokemon("Dragonite", 100, 386, 403, 328, 317, 328, 284, PokemonType.DRAGON, PokemonType.VOLADOR, 149);
+        Pokemon togetic1 = new Pokemon("Togetic", 100, 314, 196, 284, 295, 339, 196, PokemonType.HADA, PokemonType.VOLADOR, 176);
+        Pokemon donphan1 = new Pokemon("Donphan", 100, 384, 372, 240, 372, 240, 218, PokemonType.TIERRA, null, 232);
+        Pokemon tyranitar1 = new Pokemon("Tyranitar", 100, 404, 403, 317, 350, 328, 243, PokemonType.ROCA, PokemonType.SINIESTRO, 248);
+        Pokemon snorlax1 = new Pokemon("Snorlax", 100, 524, 350, 251, 251, 350, 174, PokemonType.NORMAL, null, 143);
+        Pokemon delibird1 = new Pokemon("Delibird", 100, 294, 229, 251, 207, 207, 273, PokemonType.HIELO, PokemonType.VOLADOR, 225);
+        Pokemon gardevoir1 = new Pokemon("Gardevoir", 100, 340, 251, 383, 251, 361, 284, PokemonType.PSIQUICO, PokemonType.HADA, 282);
+        Pokemon metagross1 = new Pokemon("Metagross", 100, 364, 404, 317, 394, 306, 262, PokemonType.ACERO, PokemonType.PSIQUICO, 376);
+        Pokemon blaziken1 = new Pokemon("Blaziken", 100, 364, 372, 328, 328, 328, 291, PokemonType.FUEGO, PokemonType.LUCHA, 257);
+        Pokemon gyarados1 = new Pokemon("Gyarados", 100, 364, 372, 328, 328, 328, 291, PokemonType.AGUA, PokemonType.VOLADOR, 130);
+        Pokemon hooh1 = new Pokemon("Ho-Oh", 100, 384, 403, 328, 328, 328, 291, PokemonType.FUEGO, PokemonType.VOLADOR, 250);
+        Pokemon mrmime1 = new Pokemon("Mr Mime", 100, 324, 251, 394, 240, 273, 350, PokemonType.PSIQUICO, PokemonType.HADA, 122);
+        Pokemon slaking1 = new Pokemon("Slaking", 100, 524, 350, 251, 251, 350, 174, PokemonType.NORMAL, null, 289);
+        Pokemon golduck1 = new Pokemon("Golduck", 100, 364, 372, 328, 328, 328, 291, PokemonType.AGUA, null, 55);
 
-    public void defaultItems() {
-        defaultItemsMap.clear();
-        Item psPotion = new NormalPotion();
-        Item superPotion = new SuperPotion();
-        Item hyperPotion = new HyperPotion();
-        Item revive = new Revive();
-        defaultItemsMap.put(psPotion.getName(), psPotion);
-        defaultItemsMap.put(superPotion.getName(), superPotion);
-        defaultItemsMap.put(hyperPotion.getName(), hyperPotion);
-        defaultItemsMap.put(revive.getName(), revive);
-    }
+        addPokemon(venusour);
+        addPokemon(charizard);
+        addPokemon(blastoise);
+        addPokemon(raichu);
+        addPokemon(machamp);
+        addPokemon(gengar);
+        addPokemon(dragonite);
+        addPokemon(togetic);
+        addPokemon(donphan);
+        addPokemon(tyranitar);
+        addPokemon(snorlax);
+        addPokemon(delibird);
+        addPokemon(gardevoir);
+        addPokemon(metagross);
+        addPokemon(blaziken);
+        addPokemon(gyarados);
+        addPokemon(hooh);
+        addPokemon(mrmime);
+        addPokemon(slaking);
+        addPokemon(golduck);
 
-    public void defaultMovements() {
-        defaultMovementsMap.clear();
-        // Efectos de estado
-        StatusEffect quemadoEffect = new StatusEffect("Quemado", "El Pokémon sufre daño por quemaduras cada turno.", 3, 10.0);
-        StatusEffect atrapadoEffect = new StatusEffect("Atrapado", "El Pokémon no puede escapar.", 3, 5.0);
-        StatusEffect congeladoEffect = new StatusEffect("Congelado", "El Pokémon está congelado y no puede atacar.", 2, 0.0);
-        StatusEffect confusoEffect = new StatusEffect("Confuso", "El Pokémon está confundido y puede dañarse a sí mismo.", 3, 0.0);
-        StatusEffect envenenadoEffect = new StatusEffect("Envenenado", "El Pokémon sufre daño por veneno cada turno.", 4, 12.0);
-        StatusEffect paralizadoEffect = new StatusEffect("Paralizado", "El Pokémon puede quedar inmóvil.", 3, 0.0);
-        // Movimientos de tipo Especial sin efectos
-        Movement lanzallamas = new StateMovement("Lanzallamas", "Un potente ataque con fuego que puede causar quemaduras.", 15, 90, 100, PokemonType.FUEGO, quemadoEffect, 0, 90);
-        Movement hidrobomba = new Special("Hidrobomba", "Un poderoso chorro de agua a presión.", 5, 110, 80, PokemonType.AGUA, 0);
-        Movement rayoSolar = new Special("Rayo Solar", "Un potente rayo que absorbe luz solar.", 10, 120, 100, PokemonType.PLANTA, 0);
-        // Movimientos físicos sin efectos
+
+        AttributeEffect Burn = new AttributeEffect("Quemadura ", "Le inflinge daño al inicio de turno.", 2,
+                new HashMap<String, Integer>() {{
+                    put("Defense", -10);
+                    put("PS", -30);
+                }});
+        AttributeEffect Poison = new AttributeEffect("veneno ", "Le inflinge daño al inicio de turno.", 3, new HashMap<String, Integer>() {{
+            put("Defense", -30);
+            put("PS", -90);
+        }});
+        AttributeEffect Defense = new AttributeEffect("Descansar", "Descansa ese turno y recupera sus estadisticas principales.", 1, new HashMap<String, Integer>() {{
+            put("Defense", 50);
+        }});
+        AttributeEffect Regenerate = new AttributeEffect("Regenerar ", "", 1, new HashMap<String, Integer>() {{
+            put("PS", 50);
+        }});
+        AttributeEffect Electrocuted = new AttributeEffect("Electrocutar ", "Le inflinge daño al inicio de turno.", 4, new HashMap<String, Integer>() {{
+            put("Attack", -20);
+            put("PS", -30);
+        }});
+
+        StatusEffect Freeze = new StatusEffect("congelado", "Un Pokémon congelado", 10, 0.90);
+        StatusEffect Sleep = new StatusEffect("Dormido", "Un Pokémon dormido no puede realizar ningún movimiento durante su turno", 5, 1);
+
+        // Movimientos de estado
+        StateMovement freeze = new StateMovement("Congelar", "", 20, 20, 50, PokemonType.HIELO, Freeze, 60, 0);
+        StateMovement sleep = new StateMovement("Dormir", "", 10, 15, 50, PokemonType.NORMAL, Sleep, 60, 0);
+        AttributeMovement burn = new AttributeMovement("Burn", "", 30, 39, 80, PokemonType.FUEGO, Burn, 10);
+        AttributeMovement poison = new AttributeMovement("Super Burn", "", 15, 60, 80, PokemonType.VENENO, Poison, 0);
+        AttributeMovement defense = new AttributeMovement("Defense", "", 25, 0, 100, PokemonType.NORMAL, Defense, 0);
+        AttributeMovement regenerate = new AttributeMovement("Regenerar", "", 25, 0, 100, PokemonType.NORMAL, Regenerate, 0);
+        AttributeMovement electrocuted = new AttributeMovement("Electrocutar", "", 12, 30, 70, PokemonType.ELECTRICO, Electrocuted, 30);
+
+        // Movimientos físicos
+        Movement terremoto = new Physical("Terremoto", "Un potente ataque terrestre.", 10, 100, 100, PokemonType.TIERRA, 0);
+        Movement avalancha = new Physical("Avalancha", "Un ataque de rocas que puede hacer retroceder.", 10, 75, 90, PokemonType.ROCA, 0);
+        Movement garraDragon = new Physical("Garra Dragón", "Un ataque con garras afiladas de dragón.", 15, 80, 100, PokemonType.DRAGON, 0);
+        Movement golpeCuerpo = new Physical("Golpe Cuerpo", "Un ataque que puede paralizar al objetivo.", 15, 85, 100, PokemonType.NORMAL, 0);
         Movement golpeAereo = new Physical("Golpe Aéreo", "Un ataque rápido desde el aire.", 15, 75, 95, PokemonType.VOLADOR, 0);
         Movement cuchillada = new Physical("Cuchillada", "Un ataque con garras afiladas.", 20, 70, 100, PokemonType.NORMAL, 0);
         Movement atizadorX = new Physical("Atizador-X", "Un ataque con descargas eléctricas.", 15, 80, 100, PokemonType.ELECTRICO, 0);
         Movement cola_hierro = new Physical("Cola Hierro", "Un golpe con cola metálica.", 15, 100, 75, PokemonType.ACERO, 0);
-        // Movimientos con efectos de estado
-        Movement giroFuego = new StateMovement("Giro Fuego", "Rodea al enemigo con un remolino de fuego.", 15, 35, 85, PokemonType.FUEGO, atrapadoEffect, 0, 35);
-        Movement rayo_hielo = new StateMovement("Rayo Hielo", "Un rayo gélido que puede congelar.", 10, 90, 100, PokemonType.HIELO, congeladoEffect, 0, 90);
-        Movement cabezazo = new StateMovement("Cabezazo", "Un fuerte cabezazo que puede confundir.", 15, 70, 100, PokemonType.NORMAL, confusoEffect, 0, 70);
-        Movement hidropulso = new StateMovement("Hidropulso", "Ondas ultrasónicas de agua que pueden confundir.", 20, 60, 100, PokemonType.AGUA, confusoEffect, 0, 60);
-        Movement bombaLodo = new StateMovement("Bomba Lodo", "Lanza lodo tóxico que puede envenenar.", 10, 90, 100, PokemonType.VENENO, envenenadoEffect, 0, 90);
-        Movement polvoVeneno = new StateMovement("Polvo Veneno", "Polvo venenoso que envenena al objetivo.", 35, 0, 75, PokemonType.VENENO, envenenadoEffect, 0, 0);
-        Movement drenadoras = new StateMovement("Drenadoras", "Siembra semillas que drenan PS del objetivo.", 10, 0, 90, PokemonType.PLANTA, atrapadoEffect, 0, 0);
-        Movement trueno = new StateMovement("Trueno", "Un potente rayo que puede paralizar.", 10, 110, 70, PokemonType.ELECTRICO, paralizadoEffect, 0, 110);
-        Movement onda_trueno = new StateMovement("Onda Trueno", "Una onda eléctrica que paraliza al objetivo.", 20, 0, 90, PokemonType.ELECTRICO, paralizadoEffect, 0, 0);
 
-        defaultMovementsMap.put(lanzallamas.getName(), lanzallamas);
-        defaultMovementsMap.put(golpeAereo.getName(), golpeAereo);
-        defaultMovementsMap.put(giroFuego.getName(), giroFuego);
-        defaultMovementsMap.put(cuchillada.getName(), cuchillada);
-        defaultMovementsMap.put(hidrobomba.getName(), hidrobomba);
-        defaultMovementsMap.put(rayo_hielo.getName(), rayo_hielo);
-        defaultMovementsMap.put(cabezazo.getName(), cabezazo);
-        defaultMovementsMap.put(hidropulso.getName(), hidropulso);
-        defaultMovementsMap.put(rayoSolar.getName(), rayoSolar);
-        defaultMovementsMap.put(bombaLodo.getName(), bombaLodo);
-        defaultMovementsMap.put(polvoVeneno.getName(), polvoVeneno);
-        defaultMovementsMap.put(drenadoras.getName(), drenadoras);
-        defaultMovementsMap.put(trueno.getName(), trueno);
-        defaultMovementsMap.put(atizadorX.getName(), atizadorX);
-        defaultMovementsMap.put(onda_trueno.getName(), onda_trueno);
-        defaultMovementsMap.put(cola_hierro.getName(), cola_hierro);
-    }
+        // Movimientos especiales
+        Movement lanzallamas = new Special("Lanzallamas", "Un ataque de fuego que puede quemar.", 15, 90, 100, PokemonType.FUEGO, 0);
+        Movement giroFuego = new Special("Giro Fuego", "Un ataque de fuego que puede quemar.", 15, 90, 100, PokemonType.FUEGO, 0);
+        Movement puñoFuego = new Special("Puño Fuego", "Un puñetazo ardiente que puede quemar.", 15, 75, 100, PokemonType.FUEGO, 0);
+        Movement puñoAgua = new Special("Puño Agua", "Un puñetazo acuático que puede mojar.", 15, 75, 100, PokemonType.AGUA, 0);
+        Movement puñoTierra = new Special("Puño Tierra", "Un puñetazo terrestre que puede causar daño.", 15, 75, 100, PokemonType.TIERRA, 0);
+        Movement puñoElectrico = new Special("Puño Electrico", "Un puñetazo electrico que puede paralizar.", 15, 75, 100, PokemonType.ELECTRICO, 0);
+        Movement puñoLucha = new Special("Puño Lucha", "Un puñetazo de lucha que puede causar daño.", 15, 75, 100, PokemonType.LUCHA, 0);
+        Movement puñoFantasma = new Special("Puño Fantasma", "Un puñetazo fantasma que puede causar daño.", 15, 75, 100, PokemonType.FANTASMA, 0);
+        Movement psicoRayo = new Special("Psico Rayo", "Un ataque psíquico que puede confundir.", 20, 65, 100, PokemonType.PSIQUICO, 0);
+        Movement ondaIgnea = new Special("Onda Ígnea", "Un ataque de fuego que puede quemar al objetivo.", 15, 85, 90, PokemonType.FUEGO, 0);
+        Movement pulsoDragon = new Special("Pulso Dragón", "Un ataque de energía dracónica.", 10, 85, 100, PokemonType.DRAGON, 0);
+        Movement vientoPlata = new Special("Viento Plata", "Un ataque de insecto que puede aumentar las estadísticas.", 5, 60, 100, PokemonType.BICHO, 0);
+        Movement hidrobomba = new Special("Hidrobomba", "Un potente chorro de agua.", 10, 110, 80, PokemonType.AGUA, 0);
+        Movement rayoSolar = new Special("Rayo Solar", "Un ataque de energía solar.", 10, 120, 100, PokemonType.PLANTA, 0);
 
-    /**
-     * Termina el juego actual cuando un entrenador decide huir,
-     * declarando como ganador al entrenador que no huyó.
-     * @param fleeingTrainer El entrenador que decidió huir del combate
-     * @return String con el mensaje indicando el ganador
-     */
-    public String leaveGame(Trainer fleeingTrainer) {
-        String winnerMessage = "";
-        if (trainers != null && trainers.size() == 2) {
-            Trainer winner = null;
-            for (Trainer trainer : trainers) {
-                if (!trainer.equals(fleeingTrainer)) {
-                    winner = trainer;
-                    break;
-                }
-            }
-            if (winner != null) {
-                winnerMessage = "¡" + winner.getNombre() + " ha ganado el combate porque " +
-                        fleeingTrainer.getNombre() + " ha huido!";
-            }
-        } else {
-            winnerMessage = "El combate ha terminado.";
+        try {
+            addMovement(freeze);
+            addMovement(sleep);
+            addMovement(burn);
+            addMovement(poison);
+            addMovement(defense);
+            addMovement(regenerate);
+            addMovement(electrocuted);
+            addMovement(terremoto);
+            addMovement(avalancha);
+            addMovement(garraDragon);
+            addMovement(golpeCuerpo);
+            addMovement(golpeAereo);
+            addMovement(cuchillada);
+            addMovement(atizadorX);
+            addMovement(cola_hierro);
+            addMovement(lanzallamas);
+            addMovement(giroFuego);
+            addMovement(puñoFuego);
+            addMovement(puñoAgua);
+            addMovement(puñoTierra);
+            addMovement(puñoElectrico);
+            addMovement(puñoLucha);
+            addMovement(puñoFantasma);
+            addMovement(psicoRayo);
+            addMovement(ondaIgnea);
+            addMovement(pulsoDragon);
+            addMovement(vientoPlata);
+            addMovement(hidrobomba);
+            addMovement(rayoSolar);
+        } catch (POOBkemonException e) {
+            System.out.println(e.getMessage());
         }
-        gameInProgress = false;
-        gamePaused = false;
-        gameOver = true;
-        trainers.clear();
-        pokedex.clear();
-        defaultMovementsMap.clear();
-        defaultItemsMap.clear();
-        return winnerMessage;
+
+        //Pokemon Con Movimientos Predefinidos para Máquinas
+        venusour1.setMovements(new Movement[]{rayoSolar, sleep, terremoto, poison});
+        charizard1.setMovements(new Movement[]{lanzallamas, psicoRayo, golpeAereo, burn});
+        blastoise1.setMovements(new Movement[]{hidrobomba, psicoRayo, puñoAgua, regenerate});
+        raichu1.setMovements(new Movement[]{atizadorX, psicoRayo, electrocuted, golpeCuerpo});
+        machamp1.setMovements(new Movement[]{puñoLucha, puñoFantasma, golpeCuerpo, regenerate});
+        gengar1.setMovements(new Movement[]{puñoFantasma, psicoRayo, golpeCuerpo, regenerate});
+        dragonite1.setMovements(new Movement[]{pulsoDragon, psicoRayo, golpeCuerpo, regenerate});
+        togetic1.setMovements(new Movement[]{vientoPlata, psicoRayo, golpeCuerpo, defense});
+        donphan1.setMovements(new Movement[]{puñoTierra, psicoRayo, golpeCuerpo, defense});
+        tyranitar1.setMovements(new Movement[]{puñoTierra, psicoRayo, vientoPlata, freeze});
+        snorlax1.setMovements(new Movement[]{puñoTierra, psicoRayo, giroFuego, defense});
+        delibird1.setMovements(new Movement[]{pulsoDragon, psicoRayo, terremoto, freeze});
+        gardevoir1.setMovements(new Movement[]{puñoAgua, psicoRayo, golpeCuerpo, freeze});
+        metagross1.setMovements(new Movement[]{puñoElectrico, psicoRayo, golpeCuerpo, freeze});
+        blaziken1.setMovements(new Movement[]{puñoFuego, psicoRayo, golpeCuerpo, sleep});
+        gyarados1.setMovements(new Movement[]{puñoElectrico, psicoRayo, golpeCuerpo, sleep});
+        hooh1.setMovements(new Movement[]{puñoElectrico, psicoRayo, golpeCuerpo, poison});
+        mrmime1.setMovements(new Movement[]{puñoElectrico, psicoRayo, golpeCuerpo, poison});
+        slaking1.setMovements(new Movement[]{puñoElectrico, psicoRayo, golpeCuerpo, electrocuted});
+        golduck1.setMovements(new Movement[]{puñoAgua, hidrobomba, golpeCuerpo, electrocuted});
+
+        //Agregar Pokemones Con Movimientos Predefinidos
+        addPokemon(venusour1);
+        addPokemon(charizard1);
+        addPokemon(blastoise1);
+        addPokemon(raichu1);
+        addPokemon(machamp1);
+        addPokemon(gengar1);
+        addPokemon(dragonite1);
+        addPokemon(togetic1);
+        addPokemon(donphan1);
+        addPokemon(tyranitar1);
+        addPokemon(snorlax1);
+        addPokemon(delibird1);
+        addPokemon(gardevoir1);
+        addPokemon(metagross1);
+        addPokemon(blaziken1);
+        addPokemon(gyarados1);
+        addPokemon(hooh1);
+        addPokemon(mrmime1);
+        addPokemon(slaking1);
+        addPokemon(golduck1);
+
+
+        Item psPotion = new NormalPotion();
+        Item superPotion = new SuperPotion();
+        Item hyperPotion = new HyperPotion();
+        Item revive = new Revive();
+        addItem(psPotion);
+        addItem(superPotion);
+        addItem(hyperPotion);
+        addItem(revive);
+
+        //Trainers
+        Trainer defensive = new DefensiveTrainer("Defensivo", new Color(0, 0, 255));
+        Trainer attacking = new AttackingTrainer("Ofensivo", new Color(255, 0, 0));
+        Trainer changing = new ChangingTrainer("Changing", new Color(0, 255, 0));
+        Trainer expert = new ExpertTrainer("Experto", new Color(255, 255, 0));
+
+        Trainer player1 = new Trainer("Player 1", new Color(150, 255, 0));
+        Trainer player2 = new Trainer("Player 2", new Color(255, 150, 0));
+
+        Inventory defensiveInventory = new Inventory();
+        defensiveInventory.addPokemon(venusour1);
+        defensiveInventory.addPokemon(charizard1);
+        defensiveInventory.addPokemon(blastoise1);
+        defensiveInventory.addPokemon(raichu1);
+        defensiveInventory.addPokemon(machamp1);
+        defensiveInventory.addPokemon(gengar1);
+        defensiveInventory.addItem(revive);
+        defensiveInventory.addItem(psPotion);
+        defensiveInventory.addItem(superPotion);
+        defensiveInventory.addItem(hyperPotion);
+
+        Inventory attackingInventory = new Inventory();
+        attackingInventory.addPokemon(dragonite1);
+        attackingInventory.addPokemon(togetic1);
+        attackingInventory.addPokemon(donphan1);
+        attackingInventory.addPokemon(tyranitar1);
+        attackingInventory.addPokemon(snorlax1);
+        attackingInventory.addPokemon(delibird1);
+        attackingInventory.addItem(revive);
+        attackingInventory.addItem(psPotion);
+        attackingInventory.addItem(superPotion);
+        attackingInventory.addItem(hyperPotion);
+
+        Inventory changingInventory = new Inventory();
+        changingInventory.addPokemon(gardevoir1);
+        changingInventory.addPokemon(metagross1);
+        changingInventory.addPokemon(blaziken1);
+        changingInventory.addPokemon(gyarados1);
+        changingInventory.addPokemon(hooh1);
+        changingInventory.addPokemon(mrmime1);
+        changingInventory.addItem(revive);
+        changingInventory.addItem(psPotion);
+        changingInventory.addItem(superPotion);
+        changingInventory.addItem(hyperPotion);
+
+        Inventory expertInventory = new Inventory();
+        expertInventory.addPokemon(slaking1);
+        expertInventory.addPokemon(golduck1);
+        expertInventory.addPokemon(venusour1);
+        expertInventory.addPokemon(charizard1);
+        expertInventory.addPokemon(blastoise1);
+        expertInventory.addPokemon(raichu1);
+        expertInventory.addItem(revive);
+        expertInventory.addItem(psPotion);
+        expertInventory.addItem(superPotion);
+        expertInventory.addItem(hyperPotion);
+
+        addTrainer(defensive);
+        addTrainer(attacking);
+        addTrainer(changing);
+        addTrainer(expert);
+
+        addTrainer(player1);
+        addTrainer(player2);
     }
 
-    /**
-     * Obtiene el entrenador que está jugando actualmente su turno.
-     * @return El entrenador actualmente activo en el juego
-     */
-    public Trainer getCurrentTrainer() {
-        if (trainers != null && !trainers.isEmpty() && currentTrainerIndex >= 0 && currentTrainerIndex < trainers.size()) {
-            return trainers.get(currentTrainerIndex);
-        }
-        return null;
+    public void addPokemon(Pokemon pokemon) {
+        pokedex.put(pokemon.getName(), pokemon);
     }
+
+    public void addTrainer(Trainer trainer) {
+        trainers.put(trainer.getNombre(), trainer);
+    }
+
+    public void addItem(Item item) {
+        defaultItemsMap.put(item.getName(), item);
+    }
+
+    public void addMovement(Movement movement) throws POOBkemonException {
+        if (defaultMovementsMap.containsKey(movement.getName())) {
+            throw new POOBkemonException(POOBkemonException.INVALID_MOVEMENT);
+        }
+        defaultMovementsMap.put(movement.getName(), movement);
+    }
+
 
     public TreeMap<String, Pokemon> getPokedex() {
         return pokedex;
     }
 
-    public HashMap<String, Movement> getDefaultMovementsMap() {
+    public TreeMap<String, Movement> getDefaultMovementsMap() {
         return defaultMovementsMap;
     }
 
-    public HashMap<String, Item> getDefaultItemsMap() {
+    public TreeMap<String, Item> getDefaultItemsMap() {
         return defaultItemsMap;
     }
 
-    public ArrayList<Trainer> getTrainers() {
+    public TreeMap<String, Trainer> getTrainers() {
         return trainers;
+    }
+
+    //------------------Serializate Game-------------------
+    private void serializateGame(String fileName) {
+        try {
+            ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream("gameData"));
+            out.writeObject(this);
+            out.close();
+        } catch (NotSerializableException e) {
+            System.out.println("Error al serializar: " + e.getMessage());
+            e.printStackTrace();
+        } catch (IOException e) {
+            System.out.println("Error al guardar el juego: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
+    public void serializateGame(){
+        String fileName = "gameData";
+        serializateGame(fileName);
+    }
+
+    //------------------Deserializate Game-------------------
+    private POOBkemon deserializateGame(String fileName) {
+        File file = new File(fileName);
+        if (!file.exists()) {
+            System.err.println("El archivo " + fileName + " no existe.");
+            return null;
+        }
+
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(fileName))) {
+            Object deserializedObject = in.readObject();
+            if (deserializedObject instanceof POOBkemon) {
+                POOBkemon poobkemon = (POOBkemon) deserializedObject;
+                System.out.println("Juego cargado: " + fileName);
+                //System.out.println("Pokédex: " + poobkemon.getPokedex());
+                return poobkemon;
+            } else {
+                System.err.println("El archivo no contiene un objeto de tipo POOBkemon.");
+                return null;
+            }
+        } catch (IOException e) {
+            System.err.println("Error al leer el archivo: " + e.getMessage());
+        } catch (ClassNotFoundException e) {
+            System.err.println("Error: Clase no encontrada durante la deserialización: " + e.getMessage());
+        }
+        return null;
+    }
+
+
+    public POOBkemon deserializateGame(){
+        String fileName = "gameData";
+        return deserializateGame(fileName);
     }
 }

@@ -1,10 +1,11 @@
 package src.domain;
+import java.io.Serializable;
 
 /**
  * Clase que representa una poción normal en el juego
  * Restaura una pequeña cantidad de PS
  */
-public class NormalPotion extends Potion {
+public class NormalPotion extends Potion implements Serializable {
     /**
      * Constructor por defecto para una poción normal
      * Restaura 20 PS
