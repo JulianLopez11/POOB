@@ -81,5 +81,6 @@ public abstract class Movement implements TypeEffectiveness, Serializable {
         return power;
     }
 
-}
 
+
+}

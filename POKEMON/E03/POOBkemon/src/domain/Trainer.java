@@ -3,6 +3,7 @@ package src.domain;
 
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 
@@ -16,6 +17,8 @@ public class Trainer {
     protected List<Pokemon> team;
     protected Inventory inventory;
     protected Pokemon activePokemon;
+    private static final int MAX_TEAM_SIZE = 6;
+
 
     /**
      * Constructor para crear un entrenador
@@ -36,10 +39,14 @@ public class Trainer {
      * @return true si se añadió correctamente, false si el equipo está lleno
      */
     public boolean addPokemon(Pokemon pokemon) {
-        if (team.size() < 6) {
+        if (team == null) {
+            team = new ArrayList<>(); // Ensure team is initialized
+        }
+
+        if (team.size() < MAX_TEAM_SIZE) {
             team.add(pokemon);
             if (team.size() == 1) {
-                activePokemon = pokemon;
+                activePokemon = pokemon; // Automatically set the first Pokémon as active
             }
             return true;
         }
@@ -53,15 +60,11 @@ public class Trainer {
      * @return true si se cambió correctamente, false en caso contrario
      */
     public boolean switchPokemon(Pokemon pokemon) {
-        if (team.contains(pokemon)) {
-            Pokemon newActive = pokemon;
-            if (newActive.isFainted()) {
-                return false;
-            }
-            activePokemon = newActive;
-            return true;
+        if (pokemon == null || team == null || !team.contains(pokemon) || pokemon.isFainted()) {
+            return false;
         }
-        return false;
+        activePokemon = pokemon;
+        return true;
     }
 
     /**
@@ -77,11 +80,23 @@ public class Trainer {
      * Usa un ítem del inventario
      *
      * @param item   Ítem a usar
-     * @param target Objetivo del ítem (normalmente un Pokémon)
+     * @param pokemon   Objetivo del ítem (normalmente un Pokémon)
      * @return true si se usó correctamente, false en caso contrario
      */
-    public boolean useItem(Item item, Pokemon target) {
-        return inventory.useItem(item, target);
+    public boolean useItem(Pokemon pokemon , Item item) {
+        inventory.useItem(pokemon,item);
+        return true;
+    }
+    /**
+     * Obtains all items present in the trainer's inventory.
+     *
+     * @return A list containing all the items in the inventory.
+     */
+    public HashMap<String,Item> getAllItems() {
+        if (inventory == null) {
+            return new HashMap<>(); // Return an empty list if the inventory is null
+        }
+        return inventory.getItems(); // Assuming inventory has a method for retrieving all items
     }
 
     /**
@@ -153,6 +168,14 @@ public class Trainer {
         return alivePokemons;
     }
 
+    /**
+     * Establece el inventario del entrenador
+     *
+     * @param inventory Nuevo inventario
+     */
+    public void setInventory(Inventory inventory) {
+        this.inventory = inventory;
+    }
 
     public Movement decide(Pokemon pokemon){
         return null;

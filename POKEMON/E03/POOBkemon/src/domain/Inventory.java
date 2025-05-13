@@ -5,73 +5,68 @@ import java.util.*;
 public class Inventory {
 
     private final int capacity = 10;
-    private List<Pokemon> pokemons = new ArrayList<>();
-    private List<Item> items = new ArrayList<>();
+    private TreeMap<String,Pokemon> pokemons = new TreeMap<>();
+    private HashMap<String,Item> items = new HashMap<>();
 
     public Inventory() {
     }
 
+    //-------------------ADDERS-------------------
     public void addPokemon(Pokemon pokemon){
         if(pokemons.size() + items.size() < capacity){
-            pokemons.add(pokemon);
-        }
-    }
-
-    public void removePokemon(Pokemon pokemon){
-        if(pokemons.contains(pokemon)){
-            pokemons.remove(pokemon);
+            pokemons.put(pokemon.getName(), pokemon);
         }
     }
 
     public void addItem(Item item){
         if(pokemons.size() + items.size() < capacity){
-            items.add(item);
+            items.put(item.getName(), item);
         }
     }
 
-    public void removeItem(Item item){
-        if(items.contains(item)){
-            items.remove(item);
+    //-------------------DELETERS-------------------
+    public void removePokemon(Pokemon pokemon){
+        if(pokemons.containsKey(pokemon.getName())){
+            pokemons.remove(pokemon.getName());
         }
     }
-    
+
+
+    public void removeItem(Item item) {
+        String itemName = item.getName();
+        if (!items.containsKey(itemName)) throw new POOBkemonException(POOBkemonException.INVALID_ITEM);
+        items.remove(itemName);
+    }
+
+    //--------------------USERS-------------------
     /**
      * @param item El ítem a usar
-     * @param target El objetivo sobre el que usar el ítem
+     * @param pokemon El objetivo sobre el que usar el ítem
      * @return true si el ítem se usó correctamente
      */
-    public boolean useItem(Item item, Pokemon target) {
-        if (!items.contains(item)) {
-            return false;
-        }
-        boolean itemUsed = item.use(target);
-        if (itemUsed) {
-            items.remove(item);
-        }
-        return itemUsed;
+    public void useItem(Pokemon pokemon, Item item) {
+        item.use(pokemon);
+        items.remove(item.getName());
     }
 
+
+
+
+    //-------------------GETTERS-------------------
     /**
      * Obtiene todos los ítems del inventario
      * @return Lista con todos los ítems
      */
-    public List<Item> getAllItems() {
-        return new ArrayList<>(items);
+    public HashMap<String,Item> getItems() {
+        return items;
     }
 
     /**
      * Obtiene todos los Pokémon del inventario
      * @return Lista con todos los Pokémon
      */
-    public List<Pokemon> getAllPokemons() {
-        return new ArrayList<>(pokemons);
-    }
-    /**
-     * Verifica si el inventario está lleno
-     * @return true si el inventario está lleno, false en caso contrario
-     */
-    public boolean isFull() {
-        return pokemons.size() + items.size() >= capacity;
+    public TreeMap <String,Pokemon> getPokemons() {
+        return pokemons;
     }
 
     /**
@@ -90,27 +85,32 @@ public class Inventory {
         return capacity - (pokemons.size() + items.size());
     }
 
+    public ArrayList<Pokemon> getAlivePokemons(Pokemon pok){
+        ArrayList<Pokemon> poke= new ArrayList<Pokemon>();
+        for(Pokemon p: pokemons.values()){
+            if(p.isAlive() && !p.equals(pok)) poke.add(p);
+        }
+        return poke;
+    }
+
+    //-------------------BOOLEAN-------------------
     public boolean canChange(Pokemon pokemon){
-        return pokemon.isAlive() && pokemons.contains(pokemon);
+        return pokemon.isAlive() && pokemons.containsValue(pokemon);
     }
 
-    public ArrayList<Pokemon> getAlivePokemons(){
-        ArrayList<Pokemon> alivePokemons= new ArrayList<Pokemon> ();
-        for(Pokemon p: pokemons){
-            if(p.isAlive()) alivePokemons.add(p);
-        }
-        return alivePokemons;
-    }
-
-    public ArrayList<Pokemon> getAlivePokemons(Pokemon pokemon){
-        ArrayList<Pokemon> alivePokes= new ArrayList<Pokemon> ();
-        for(Pokemon p: pokemons){
-            if(p.isAlive() && !p.equals(pokemon)) alivePokes.add(p);
-        }
-        return alivePokes;
+    /**
+     * Verifica si el inventario está lleno
+     * @return true si el inventario está lleno, false en caso contrario
+     */
+    public boolean isFull() {
+        return pokemons.size() + items.size() >= capacity;
     }
 
     public boolean contains(Pokemon pokemon){
-        return pokemons.contains(pokemon);
+        return pokemons.containsKey(pokemon.getName());
+    }
+
+    public boolean contains(Item item){
+        return items.containsKey(item);
     }
 }

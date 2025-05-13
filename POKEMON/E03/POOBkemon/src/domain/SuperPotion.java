@@ -12,7 +12,7 @@ public class SuperPotion extends Potion {
     public SuperPotion() {
         super("Superpoción", "Restaura 50 PS de un Pokémon.", 50);
     }
-    
+
     /**
      * Constructor alternativo que permite personalizar la cantidad de curación
      * @param healAmount Cantidad de PS que restaura

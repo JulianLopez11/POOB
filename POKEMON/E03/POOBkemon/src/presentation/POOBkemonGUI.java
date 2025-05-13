@@ -38,7 +38,7 @@ public class POOBkemonGUI extends JFrame {
 
     // Datos del juego
     private POOBkemon pooBkemon;
-    public Map<String, Pokemon> pokedex;
+    public TreeMap<String, Pokemon> pokedex;
     private List<String> availablePlayerPokemons;
     private List<String> availableOpponentPokemons;
     private Map<String, List<String>> pokemonMovementSelections = new HashMap<>();
@@ -210,7 +210,7 @@ public class POOBkemonGUI extends JFrame {
         // Acciones de selección de movimientos
         movementsPanel.getGoBackButton().addActionListener(e -> {
             movementsPanel.goBack();
-            cardLayout.show(contentPanel, "POKEMON SELECTION");
+            cardLayout.show(contentPanel, "TRAINERS");
         });
 
         movementsPanel.getPrevButton().addActionListener(e -> {
@@ -277,7 +277,7 @@ public class POOBkemonGUI extends JFrame {
 
         fightsPanel.getPauseButton().addActionListener(e -> pause());
         fightsPanel.getPokemonButton().addActionListener(e -> handlePokemonSelection());
-        fightsPanel.getBagButton().addActionListener(e -> showBagItems());
+        //fightsPanel.getBagButton().addActionListener(e -> showBagItems());
         fightsPanel.getFightButton().addActionListener(e -> showMoveOptions());
     }
 
@@ -418,26 +418,6 @@ public class POOBkemonGUI extends JFrame {
         }
     }
 
-    /**
-     * Inicia una batalla multijugador
-     */
-    public void startMultiplayerBattle() {
-        // Solicitar nombres de los jugadores
-        String player1Name = JOptionPane.showInputDialog(this, "Ingresa el nombre del Jugador 1:", "Jugador 1");
-        if (player1Name == null || player1Name.trim().isEmpty()) player1Name = "Jugador 1";
-
-        String player2Name = JOptionPane.showInputDialog(this, "Ingresa el nombre del Jugador 2:", "Jugador 2");
-        if (player2Name == null || player2Name.trim().isEmpty()) player2Name = "Jugador 2";
-
-        // Configurar nombres de jugadores en el panel de batalla
-        fightsPanel.setPlayerNames(player1Name, player2Name);
-
-        // Cambiar a la pantalla de batalla
-        cardLayout.show(contentPanel, "BATALLA");
-
-        // Iniciar la batalla
-        fightsPanel.startBattle(player1Name, player2Name);
-    }
 
     /**
      * Actualiza la información de los Pokémon en la interfaz de batalla
@@ -1040,7 +1020,7 @@ public class POOBkemonGUI extends JFrame {
                     movement.getDescription(),
                     movement.getType().toString(),
                     movement.getPower(),
-                    movement.getPp(),
+                    movement.getPP(),
                     movement.getPrecision()
             ));
         }
@@ -1106,8 +1086,19 @@ public class POOBkemonGUI extends JFrame {
     /**
      * Aplica los movimientos directamente a un Pokémon
      */
+    // Modificar el método applyMovementsDirectlyToPokemon en POOBkemonGUI
     private void applyMovementsDirectlyToPokemon(Pokemon pokemon, List<String> moveNames) {
-        if (pokemon == null || moveNames == null) return;
+        if (pokemon == null) {
+            System.err.println("ERROR: Pokemon es null en applyMovementsDirectlyToPokemon");
+            return;
+        }
+
+        if (moveNames == null || moveNames.isEmpty()) {
+            System.err.println("ADVERTENCIA: No hay movimientos para aplicar a " + pokemon.getName());
+            return;
+        }
+
+        System.out.println("\nAplicando " + moveNames.size() + " movimientos a " + pokemon.getName() + ":");
 
         // Limpiar movimientos actuales
         pokemon.clearMovements();
@@ -1121,10 +1112,25 @@ public class POOBkemonGUI extends JFrame {
             if (movement != null) {
                 pokemon.addMovement(movement);
                 count++;
+                System.out.println(" + Aplicado: " + moveName);
+            } else {
+                System.err.println(" - ERROR: No se encontró el movimiento " + moveName);
             }
         }
 
-        System.out.println("Aplicados " + count + " de " + moveNames.size() + " movimientos a " + pokemon.getName());
+        if (count == 0) {
+            System.err.println("ERROR: No se pudo aplicar ningún movimiento a " + pokemon.getName());
+        } else {
+            System.out.println("Aplicados " + count + " movimientos a " + pokemon.getName());
+        }
+
+        // Verificar que se aplicaron correctamente
+        if (pokemon.getMovements() != null) {
+            System.out.println("Movimientos finales en " + pokemon.getName() + ": " +
+                    pokemon.getMovements().size());
+        } else {
+            System.err.println("ERROR: La lista de movimientos es NULL después de aplicarlos");
+        }
     }
 
     /**
@@ -1162,6 +1168,25 @@ public class POOBkemonGUI extends JFrame {
         }
         return false; // No se encontró el Pokémon en el equipo
     }
+    /**
+     * Aplica los movimientos seleccionados a un Pokémon en el equipo
+     * @param pokemonName Nombre del Pokémon
+     * @param moveNames Lista de nombres de movimientos
+     * @param isPlayerTeam True si es el equipo del jugador, false si es el del oponente
+     */
+
+    public void applyMovementsToTeam(String pokemonName, List<String> moveNames, boolean isPlayerTeam) {
+        Trainer targetTrainer = isPlayerTeam ? getTrainer1() : getTrainer2();
+        boolean applied = applyMovementsToPokemonInTeam(targetTrainer, pokemonName, moveNames);
+
+        if (!applied) {
+            System.out.println("⚠️ ADVERTENCIA: No se encontró " + pokemonName + " en el equipo " +
+                    (isPlayerTeam ? "del jugador" : "del oponente"));
+        }
+
+        // También guardar la selección en una variable global para referencia futura
+        saveMovementSelection(pokemonName, moveNames);
+    }
 
     /**
      * Método llamado cuando se selecciona un movimiento para un Pokémon
@@ -1189,73 +1214,30 @@ public class POOBkemonGUI extends JFrame {
     //==========================================================================
 
     /**
-     * Muestra los ítems disponibles en la mochila
-     */
-    public void showBagItems() {
-        Trainer currentTrainer = (currentTurn == 1) ? getTrainer1() : getTrainer2();
-        List<Item> items = currentTrainer.getInventory().getAllItems();
-
-        // Clear previous content
-        bagPanel.removeAll();
-
-        // Add a header
-        JLabel titleLabel = new JLabel("Mochila de " + currentTrainer.getNombre(), SwingConstants.CENTER);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 16));
-        bagPanel.add(titleLabel);
-        bagPanel.add(new JLabel()); // Empty space for alignment
-
-        if (items.isEmpty()) {
-            JLabel emptyLabel = new JLabel("No tienes items en tu mochila", SwingConstants.CENTER);
-            bagPanel.add(emptyLabel);
-        } else {
-            // Add item buttons
-            for (Item item : items) {
-                JButton itemButton = new JButton(item.getName());
-                itemButton.addActionListener(e -> {
-                    useItem(item);
-                    cardLayout.show(contentPanel, "BATALLA");
-                });
-                bagPanel.add(itemButton);
-            }
-        }
-
-        // Add a back button
-        JButton backButton = new JButton("Volver");
-        backButton.addActionListener(e -> cardLayout.show(contentPanel, "BATALLA"));
-        bagPanel.add(backButton);
-
-        bagPanel.revalidate();
-        bagPanel.repaint();
-
-        // Show the bag panel
-        cardLayout.show(contentPanel, "BAG");
-    }
-
-    /**
      * Usa un ítem de la mochila
      */
-    private void useItem(Item item) {
-        Trainer currentTrainer = (currentTurn == 1) ? getTrainer1() : getTrainer2();
-        Pokemon targetPokemon = (currentTurn == 1) ? playerActivePokemon : opponentActivePokemon;
-
-        if (currentTrainer.useItem(item, targetPokemon)) {
-            JOptionPane.showMessageDialog(this,
-                    currentTrainer.getNombre() + " usó " + item.getName() + " en " + targetPokemon.getName(),
-                    "Item Usado",
-                    JOptionPane.INFORMATION_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(this,
-                    "No se pudo usar el item.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
-        }
-
-        // Update UI
-        updateBattleUI();
-
-        // Switch turn after using item
-        switchTurn();
-    }
+//    private void useItem(Item item) {
+//        Trainer currentTrainer = (currentTurn == 1) ? getTrainer1() : getTrainer2();
+//        Pokemon targetPokemon = (currentTurn == 1) ? playerActivePokemon : opponentActivePokemon;
+//
+//        if (currentTrainer.useItem(item, targetPokemon)) {
+//            JOptionPane.showMessageDialog(this,
+//                    currentTrainer.getNombre() + " usó " + item.getName() + " en " + targetPokemon.getName(),
+//                    "Item Usado",
+//                    JOptionPane.INFORMATION_MESSAGE);
+//        } else {
+//            JOptionPane.showMessageDialog(this,
+//                    "No se pudo usar el item.",
+//                    "Error",
+//                    JOptionPane.ERROR_MESSAGE);
+//        }
+//
+//        // Update UI
+//        updateBattleUI();
+//
+//        // Switch turn after using item
+//        switchTurn();
+//    }
 
     /**
      * Obtiene la información de los ítems disponibles
@@ -1283,10 +1265,10 @@ public class POOBkemonGUI extends JFrame {
     public void clearTrainerItems(int trainerNumber) {
         Trainer trainer = (trainerNumber == 1) ? getTrainer1() : getTrainer2();
         if (trainer.getInventory() != null) {
-            List<Item> currentItems = trainer.getInventory().getAllItems();
+            HashMap<String,Item> currentItems = trainer.getAllItems();
             if (currentItems != null) {
-                List<Item> itemsCopy = new ArrayList<>(currentItems);  // Copia para evitar ConcurrentModificationException
-                for (Item item : itemsCopy) {
+                HashMap<String,Item> itemsCopy = new HashMap<>(currentItems);
+                for (Item item : itemsCopy.values()) {
                     trainer.getInventory().removeItem(item);
                 }
             }

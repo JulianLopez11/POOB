@@ -36,7 +36,7 @@ public enum PokemonType {
      * @return Tipo de movimiento (Físico/Especial)
      */
     public int getIndex() {
-        return this.ordinal();
+        return this.ordinal(); // Returns the enum's index based on its order
     }
 
 }

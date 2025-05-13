@@ -2,7 +2,6 @@ package src.domain;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Random;
 
 /**
@@ -68,6 +67,7 @@ public class Pokemon implements Serializable {
         movements = new ArrayList<>(4);
     }
 
+    //-------------------HEAL-------------------
     /**
      * Cura al Pokémon restaurando todos sus PS
      */
@@ -84,10 +84,7 @@ public class Pokemon implements Serializable {
         currentPs = Math.min(maxPs, currentPs + amount);
     }
 
-    public boolean usedItem(){
-        return usedRevive;
-    }
-
+    //-------------------LOSE-------------------
     /**
      * Método para que el Pokémon pierda puntos de salud
      *
@@ -101,6 +98,16 @@ public class Pokemon implements Serializable {
         }
     }
 
+
+    //-------------------ADDERS-------------------
+    public void addEffect(StatusEffect effect){
+        statusEffect = effect;
+    }
+
+    public void addEffect(AttributeEffect effect) {
+        attributeEffects.add(effect);
+    }
+
     public boolean addMovement(Movement movement) {
         HashSet<Movement> movementsDontValid = new HashSet<>(movementsWeaks());
         if (movements.contains(movement)) {
@@ -109,38 +116,55 @@ public class Pokemon implements Serializable {
         movements.add(movement);
         return true;
     }
-
-    public void setMovements( Movement[] newMovements){
-        ArrayList<Movement> list = new ArrayList<>();
-        for (Movement m : newMovements){
-            try {
-                if (!movements.contains(m)) {
-                    list.add(m);
-                }
-            } catch(Exception e){
-                Log.record(e);
-            }
-        }
-        movements = list;
-    }
-
-    public void addEffect(StatusEffect effect){
-        statusEffect = effect;
-    }
-
-    public void addEffect(AttributeEffect effect) {
-       attributeEffects.add(effect);
-    }
-
-    public void useMovement(Movement movimiento, Pokemon target) {
-        movimiento.doAttackTo(this, target);
-    }
-
+    //-------------------REMOVER-------------------
     public void removeStatusEffect(){
         statusEffect = null;
     }
 
-    public void increaseStat(String stat, int amount ){
+    //-------------------USER-------------------
+    public int useMovement(Movement movimiento, Pokemon target) {
+        int damage = movimiento.doAttackTo(this, target);
+        return damage;
+    }
+
+    public void applyStatusEffects() throws POOBkemonException {
+        if (statusEffect != null) {
+            statusEffect.affectPokemon(this);
+        }
+    }
+
+    public void affectPokemonStatus() throws POOBkemonException {
+        if (attributeEffects != null) {
+            for (AttributeEffect effect : attributeEffects) {
+                effect.affectPokemon(this);
+            }
+        }
+    }
+
+    /**
+     * Incrementa una estadística específica del Pokémon
+     *
+     * @param stat Nombre de la estadística a incrementar (attack, defense, specialAttack, specialDefense, velocity, maxPs)
+     * @param amount Cantidad a incrementar
+     */
+    public void increaseStat(String stat, int amount) {
+        String lowerStat = stat.toLowerCase();
+        if ("attack".equals(lowerStat)) {
+            this.attack += amount;
+        } else if ("defense".equals(lowerStat)) {
+            this.defense += amount;
+        } else if ("specialattack".equals(lowerStat)) {
+            this.specialAttack += amount;
+        } else if ("specialdefense".equals(lowerStat)) {
+            this.specialDefense += amount;
+        } else if ("velocity".equals(lowerStat)) {
+            this.velocity += amount;
+        } else if ("maxps".equals(lowerStat)) {
+            this.maxPs += amount;
+            this.currentPs += amount;
+        } else {
+            Log.record(new Exception("Estadística no válida: " + stat));
+        }
     }
 //--------------------Struggle-------------------
 //    public boolean dontHavePPForAllMovement(){
@@ -153,46 +177,9 @@ public class Pokemon implements Serializable {
 //    public void actionF(Pokemon target){
 //        struggle.AttackToStruggle(this,target);
 //    }
-    //-------------------Aleatory-------------------
-    public ArrayList<Movement> movementsUsables(){
-        ArrayList<Movement> temp = new ArrayList<>();
-        for(Movement m: movements){
-            if (m.canUse()){
-                temp.add(m);
-            }
-        }
-        return temp;
-    }
 
-    /**
-     * Selecciona un movimiento aleatorio del Pokémon
-     *
-     * @param target Pokémon objetivo del ataque
-     * @return Movimiento aleatorio
-     */
-    public Movement aleatoryMovement(Pokemon target){
-        ArrayList<Movement> temp = movementsUsables();
-        Random random = new Random();
-        int ramdomNum = random.nextInt(temp.size());
-        Movement aleatoryMovement = temp.get(ramdomNum);
-        return aleatoryMovement;
-    }
+    //-------------------Getters-------------------
 
-    //-------------------Weaks-------------------
-    public ArrayList<Movement> movementsWeaks(){
-        ArrayList<Movement> movementsWeak = new ArrayList<>();
-        for (int i = 0; i < movements.size(); i++){
-            if (movements.get(i).getMultiplicator(principalType) > 1.0){
-                movementsWeak.add(movements.get(i));
-            }
-        }
-        return movementsWeak;
-    }
-
-    //-------------------Getters y Setters-------------------
-    public int getPs(){
-        return currentPs;
-    }
 
     public int getVelocity(){
         return velocity;
@@ -228,6 +215,13 @@ public class Pokemon implements Serializable {
     public int getCurrentPs() {
         return currentPs;
     }
+    public int getMaxPS(){
+        return maxPs;
+    }
+
+    public int getPS(){
+        return currentPs;
+    }
 
     public int getMaxPs() {
         return maxPs;
@@ -241,9 +235,37 @@ public class Pokemon implements Serializable {
         return movements;
     }
 
-    public boolean isFainted() {
-        isAlive = false;
-        return currentPs <= 0;
+    public ArrayList<AttributeMovement> getMovementsGiveAttack() {
+        ArrayList<AttributeMovement> stateMovements = gettTributeMovements();
+        ArrayList<AttributeMovement> attackGivers = new ArrayList<>();
+        for (AttributeMovement stateMov : stateMovements) {
+            if (stateMov.getStateTo().containsKey("Attack")) {
+                attackGivers.add((AttributeMovement) stateMov);
+            }
+        }
+        return attackGivers;
+    }
+
+    public ArrayList<AttributeMovement> getMovementsGiveDefense() {
+        ArrayList<AttributeMovement> stateMovements = gettTributeMovements();
+        ArrayList<AttributeMovement> deffenseGivers = new ArrayList<>();
+
+        for (AttributeMovement stateMov : stateMovements) {
+            if (stateMov.getStateTo().containsKey("Defense")) {
+                deffenseGivers.add(stateMov);
+            }
+        }
+        return deffenseGivers;
+    }
+
+    public ArrayList<AttributeMovement> gettTributeMovements() {
+        ArrayList<AttributeMovement> tributeMovements = new ArrayList<>();
+        for (Movement movement : movements) {
+            if (movement instanceof AttributeMovement) {
+                tributeMovements.add((AttributeMovement) movement);
+            }
+        }
+        return tributeMovements;
     }
 
     public Movement getMovement(Movement movement){
@@ -253,8 +275,103 @@ public class Pokemon implements Serializable {
             }
         }
         return null;
-
     }
+
+    public ArrayList<Movement> movementsWeaks(){
+        ArrayList<Movement> movementsWeak = new ArrayList<>();
+        for (int i = 0; i < movements.size(); i++){
+            if (movements.get(i).getMultiplicator(principalType) > 1.0){
+                movementsWeak.add(movements.get(i));
+            }
+        }
+        return movementsWeak;
+    }
+
+    /**
+     * Selecciona un movimiento aleatorio del Pokémon
+     *
+     * @param target Pokémon objetivo del ataque
+     * @return Movimiento aleatorio
+     */
+    public Movement aleatoryMovement(Pokemon target){
+        ArrayList<Movement> temp = movementsUsables();
+        Random random = new Random();
+        int ramdomNum = random.nextInt(temp.size());
+        Movement aleatoryMovement = temp.get(ramdomNum);
+        return aleatoryMovement;
+    }
+
+    public ArrayList<Movement> movementsUsables(){
+        ArrayList<Movement> temp = new ArrayList<>();
+        for(Movement m: movements){
+            if (m.canUse()){
+                temp.add(m);
+            }
+        }
+        return temp;
+    }
+
+    public void setMovements( Movement[] newMovements){
+        ArrayList<Movement> list = new ArrayList<>();
+        for (Movement m : newMovements){
+            try {
+                if (!movements.contains(m)) {
+                    list.add(m);
+                }
+            } catch(Exception e){
+                Log.record(e);
+            }
+        }
+        movements = list;
+    }
+
+    //-------------------BOOLEAN-------------------
+    public boolean isFainted() {
+        isAlive = false;
+        return currentPs <= 0;
+    }
+
+    public boolean usedItem(){
+        return usedRevive;
+    }
+
+    //-----------------------------------------------
+    /**
+     * Crea una copia del Pokémon actual
+     * @return Una nueva instancia de Pokémon con las mismas características
+     */
+    public Pokemon copy() {
+        Pokemon copy;
+        if (secondaryType != null) {
+            copy = new Pokemon(name, principalType, secondaryType);
+        } else {
+            copy = new Pokemon(name, principalType);
+        }
+
+        copy.level = this.level;
+        copy.attack = this.attack;
+        copy.defense = this.defense;
+        copy.specialAttack = this.specialAttack;
+        copy.specialDefense = this.specialDefense;
+        copy.velocity = this.velocity;
+        copy.maxPs = this.maxPs;
+        copy.currentPs = this.currentPs;
+
+        // Copiar los movimientos no es necesario ya que se asignarán nuevos
+        return copy;
+    }
+
+    /**
+     * Elimina todos los movimientos actuales del Pokémon
+     */
+    public void clearMovements() {
+        if (movements != null) {
+            movements.clear();
+        } else {
+            movements = new ArrayList<>(4);
+        }
+    }
+
     //-------------------ToString-------------------
     @Override
     public String toString() {
@@ -265,4 +382,3 @@ public class Pokemon implements Serializable {
 
 
 }
-

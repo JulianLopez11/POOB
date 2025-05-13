@@ -50,4 +50,3 @@ public abstract class MachineTrainer  extends Trainer{
         return activePokemon.aleatoryMovement(target);
     }
 }
-

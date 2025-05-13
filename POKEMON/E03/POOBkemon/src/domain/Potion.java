@@ -6,7 +6,7 @@ package src.domain;
  */
 public class Potion extends Item {
     protected final int healAmount;
-    
+
     /**
      * Constructor para crear una poción
      * @param name Nombre de la poción
@@ -17,7 +17,7 @@ public class Potion extends Item {
         super(name, description);
         this.healAmount = healAmount;
     }
-    
+
     /**
      * Método para usar la poción en un Pokémon
      * @param target El Pokémon al que se aplicará la poción

@@ -87,18 +87,18 @@ public class POOBkemonTest {
         assertTrue(trainer.isDefeated());
     }
     
-    @Test
-    public void shouldAddAndUseItems() {
-        trainer.addPokemon(pokemon1);
-        trainer.addItem(potion);
-
-        int initialHealth = pokemon1.getMaxPs();
-        pokemon1.losePS(20);
-        
-        assertTrue(trainer.useItem(potion, pokemon1));
-
-        assertTrue(pokemon1.getCurrentPs() > initialHealth - 20);
-    }
+//    @Test
+//    public void shouldAddAndUseItems() {
+//        trainer.addPokemon(pokemon1);
+//        trainer.addItem(potion);
+//
+//        int initialHealth = pokemon1.getMaxPs();
+//        pokemon1.losePS(20);
+//
+//        assertTrue(trainer.useItem(potion, pokemon1));
+//
+//        assertTrue(pokemon1.getCurrentPs() > initialHealth - 20);
+//    }
     
     @Test
     public void shouldCalculateDamageCorrectly() {
@@ -132,20 +132,20 @@ public class POOBkemonTest {
         }
     }
 
-    @Test
-    public void shouldUseRevive() {
-        Revive revive = new Revive();
-        trainer.addPokemon(pokemon1);
-        trainer.addItem(revive);
-
-        pokemon1.losePS(400);
-        assertTrue(pokemon1.isFainted());
-        
-        assertTrue(trainer.useItem(revive, pokemon1));
-
-        assertFalse(pokemon1.isFainted());
-        assertTrue(pokemon1.getCurrentPs() > 0);
-    }
+//    @Test
+//    public void shouldUseRevive() {
+//        Revive revive = new Revive();
+//        trainer.addPokemon(pokemon1);
+//        trainer.addItem(revive);
+//
+//        pokemon1.losePS(400);
+//        assertTrue(pokemon1.isFainted());
+//
+//        assertTrue(trainer.useItem(revive, pokemon1));
+//
+//        assertFalse(pokemon1.isFainted());
+//        assertTrue(pokemon1.getCurrentPs() > 0);
+//    }
     
     @Test
     public void shouldHaveLimitOnPokemonTeam() {

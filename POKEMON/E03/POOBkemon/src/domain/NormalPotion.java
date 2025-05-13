@@ -12,7 +12,7 @@ public class NormalPotion extends Potion {
     public NormalPotion() {
         super("Poción", "Restaura 20 PS de un Pokémon.", 20);
     }
-    
+
     /**
      * Constructor alternativo que permite personalizar la cantidad de curación
      * @param healAmount Cantidad de PS que restaura
