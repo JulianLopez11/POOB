@@ -42,6 +42,7 @@ public class POOBkemonGUI extends JFrame {
     private List<String> availablePlayerPokemons;
     private List<String> availableOpponentPokemons;
     private Map<String, List<String>> pokemonMovementSelections = new HashMap<>();
+    private ArrayList<String> trainersNames = new ArrayList<>();
 
     // Estado de batalla
     private boolean inBattle = false;
@@ -254,17 +255,13 @@ public class POOBkemonGUI extends JFrame {
         itemsPanel.getConfirmButton().addActionListener(e -> {
             itemsPanel.confirmSelection();
             prepareForBattle();
-
             // Iniciamos la batalla multijugador usando los nombres de los entrenadores
             String player1Name = getTrainer1().getNombre();
             String player2Name = getTrainer2().getNombre();
-
             // Configurar los nombres en el panel de batalla
             fightsPanel.setPlayerNames(player1Name, player2Name);
-
             // Cambiar a la pantalla de batalla
             cardLayout.show(contentPanel, "BATALLA");
-
             // Iniciar la batalla multijugador
             fightsPanel.startBattle(player1Name, player2Name);
         });
@@ -1346,34 +1343,17 @@ public class POOBkemonGUI extends JFrame {
         return false;
     }
 
+    //==========================================================================
+    // 9. ACCESO A DATOS Y CREACIÓN DE RECURSOS
+    //==========================================================================
+
     /**
      * Crea los ítems predeterminados del juego
      */
     public HashMap<String, Item> createDefaultItems() {
-        HashMap<String, Item> items = new HashMap<>();
-
-        // Pociones
-        NormalPotion potion = new NormalPotion();
-        SuperPotion superPotion = new SuperPotion();
-        HyperPotion hyperPotion = new HyperPotion();
-
-        // Revive
-        Revive revive = new Revive();
-        Revive maxRevive = new Revive(true);
-
-        // Añadir los items al mapa usando su nombre como clave
-        items.put(potion.getName(), potion);
-        items.put(superPotion.getName(), superPotion);
-        items.put(hyperPotion.getName(), hyperPotion);
-        items.put(revive.getName(), revive);
-        items.put(maxRevive.getName(), maxRevive);
-
+        HashMap<String, Item> items = pooBkemon.getDefaultItemsMap();
         return items;
     }
-
-    //==========================================================================
-    // 9. ACCESO A DATOS Y CREACIÓN DE RECURSOS
-    //==========================================================================
 
     /**
      * Crea el Pokédex con todos los Pokémon disponibles
@@ -1408,7 +1388,7 @@ public class POOBkemonGUI extends JFrame {
      */
     public Trainer getTrainer1() {
         // Obtiene el primer entrenador del TreeMap
-        Trainer trainer1 = pooBkemon.getTrainers().firstEntry().getValue();
+        Trainer trainer1 = pooBkemon.getTrainers().get("Player 1");
         return trainer1;
     }
 
@@ -1417,7 +1397,7 @@ public class POOBkemonGUI extends JFrame {
      */
     public Trainer getTrainer2() {
         // Obtiene el segundo entrenador del TreeMap
-        Trainer trainer2 = (Trainer) pooBkemon.getTrainers().values().toArray()[1];
+        Trainer trainer2 = (Trainer) pooBkemon.getTrainers().get("Player 2");
         return trainer2;
     }
 

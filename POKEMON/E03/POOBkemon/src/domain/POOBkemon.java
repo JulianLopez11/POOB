@@ -17,10 +17,10 @@ import java.awt.event.*;
  */
 public class POOBkemon implements Serializable{
 
-    private TreeMap<String, Trainer> trainers = new TreeMap<>();
+    private HashMap<String, Trainer> trainers = new HashMap<>();
     private TreeMap<String, Pokemon> pokedex = new TreeMap<>();
     private TreeMap<String, Movement> defaultMovementsMap = new TreeMap<>();
-    private TreeMap<String, Item> defaultItemsMap = new TreeMap<>();
+    private HashMap<String, Item> defaultItemsMap = new HashMap<>();
 
     public POOBkemon() {
         defaultGame();
@@ -333,11 +333,11 @@ public class POOBkemon implements Serializable{
         return defaultMovementsMap;
     }
 
-    public TreeMap<String, Item> getDefaultItemsMap() {
+    public HashMap<String, Item> getDefaultItemsMap() {
         return defaultItemsMap;
     }
 
-    public TreeMap<String, Trainer> getTrainers() {
+    public HashMap<String, Trainer> getTrainers() {
         return trainers;
     }
 

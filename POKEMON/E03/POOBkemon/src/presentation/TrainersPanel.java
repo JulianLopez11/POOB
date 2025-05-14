@@ -28,7 +28,6 @@ public class TrainersPanel extends JPanel {
     private JPanel contentPanel;
     private JPanel controlPanel;
     private Image backgroundImage;
-
     // Trainer selection components
     private JPanel trainerCardPanel;
     private JPanel trainerInfoPanel;
@@ -38,32 +37,26 @@ public class TrainersPanel extends JPanel {
     private JTextField trainerNameField;
     private JRadioButton maleRadioButton;
     private JRadioButton femaleRadioButton;
-
     // Region selection
     private JComboBox<String> regionComboBox;
     private String[] regionOptions = {"Kanto", "Johto", "Hoenn", "Sinnoh", "Unova", "Kalos", "Alola", "Galar", "Paldea"};
-
     // Button components
     private JButton confirmButton;
     private JButton backButton;
-
     // Two-player support
     public boolean isSelectingPlayer1 = true;
     private String player1Name = "";
     private boolean player1IsMale = true;
     private String player1Region = "Hoenn";
     private int player1SpriteIndex = 0;
-
     private String player2Name = "";
     private boolean player2IsMale = true;
     private String player2Region = "Hoenn";
     private int player2SpriteIndex = 0;
-
     // Current selection variables
     private List<String> trainerSprites;
     private int currentTrainerIndex = 0;
     private boolean isMaleSelected = true;
-
     // Colors inspired by Pokémon Emerald
     private final Color EMERALD_GREEN = new Color(88, 200, 136);
     private final Color EMERALD_DARK_GREEN = new Color(56, 158, 105);
@@ -530,7 +523,6 @@ public class TrainersPanel extends JPanel {
             player1IsMale = isMaleSelected;
             player1Region = (String) regionComboBox.getSelectedItem();
             player1SpriteIndex = currentTrainerIndex;
-
             // Switch to Player 2 selection
             switchToPlayer2();
         } else {
@@ -539,9 +531,6 @@ public class TrainersPanel extends JPanel {
             player2IsMale = isMaleSelected;
             player2Region = (String) regionComboBox.getSelectedItem();
             player2SpriteIndex = currentTrainerIndex;
-
-            // Do not show a confirmation message here
-            // The parent GUI will handle navigation to the next screen
         }
     }
 
@@ -567,7 +556,6 @@ public class TrainersPanel extends JPanel {
                 break;
             }
         }
-
         // Reset fields for new input
         trainerNameField.setText("");
         maleRadioButton.setSelected(true);
@@ -701,4 +689,5 @@ public class TrainersPanel extends JPanel {
     public String getPlayer2Name() {
         return player2Name;
     }
+
 }
