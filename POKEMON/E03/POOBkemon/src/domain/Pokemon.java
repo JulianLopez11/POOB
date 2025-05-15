@@ -22,7 +22,7 @@ public class Pokemon implements Serializable {
     private ArrayList<Movement> movements;
     private ArrayList<String> moves;
     private StatusEffect statusEffect;
-    private ArrayList<AttributeEffect> attributeEffects;
+    private ArrayList<AttributeEffect> attributeEffects = new ArrayList<>();
 
     private boolean isAlive = true;
     private boolean usedRevive = false;
@@ -100,13 +100,18 @@ public class Pokemon implements Serializable {
 
 
     //-------------------ADDERS-------------------
-    public void addEffect(StatusEffect effect){
+    public void addEffect(StatusEffect effect) throws POOBkemonException {
+        if (statusEffect != null) {
+            throw new POOBkemonException(POOBkemonException.POKEMON_HAS_EFFECT);
+        }
         statusEffect = effect;
     }
 
-    public void addEffect(AttributeEffect effect) {
+    public void addEffect(AttributeEffect effect) throws POOBkemonException {
+        if(attributeEffects.contains(effect)) throw new POOBkemonException(POOBkemonException.INVALID_EFFECT);
         attributeEffects.add(effect);
     }
+
 
     public boolean addMovement(Movement movement) {
         HashSet<Movement> movementsDontValid = new HashSet<>(movementsWeaks());
@@ -127,21 +132,31 @@ public class Pokemon implements Serializable {
             int damage = movimiento.doAttackTo(this, target);
             return damage;
         }catch (POOBkemonException e){
-            System.out.println("Error en el ataque");
+            System.out.println(e.getMessage());
         }
         return 0;
     }
 
-    public void applyStatusEffects() throws POOBkemonException {
+    public void applyStatusEffects() {
         if (statusEffect != null) {
-            statusEffect.affectPokemon(this);
+            System.out.println("Aplicando efecto de estado");
+            try {
+                statusEffect.affectPokemon(this);
+                System.out.println("Efecto de estado aplicado");
+            }catch (POOBkemonException e){
+                System.out.println("Error en el efecto de estado");
+            }
         }
     }
 
-    public void affectPokemonStatus() throws POOBkemonException {
+    public void affectPokemonStatus()  {
         if (attributeEffects != null) {
             for (AttributeEffect effect : attributeEffects) {
-                effect.affectPokemon(this);
+                try {
+                    effect.affectPokemon(this);
+                } catch (POOBkemonException e) {
+                    System.out.println(POOBkemonException.EFFECT_DURATION_OVER);
+                }
             }
         }
     }
@@ -164,7 +179,7 @@ public class Pokemon implements Serializable {
             this.specialDefense += amount;
         } else if ("velocity".equals(lowerStat)) {
             this.velocity += amount;
-        } else if ("maxps".equals(lowerStat)) {
+        } else if ("ps".equals(lowerStat)) {
             this.maxPs += amount;
             this.currentPs += amount;
         } else {
@@ -238,7 +253,7 @@ public class Pokemon implements Serializable {
         ArrayList<AttributeMovement> attackGivers = new ArrayList<>();
         for (AttributeMovement stateMov : stateMovements) {
             if (stateMov.getStateTo().containsKey("Attack")) {
-                attackGivers.add((AttributeMovement) stateMov);
+                attackGivers.add(stateMov);
             }
         }
         return attackGivers;
@@ -246,13 +261,14 @@ public class Pokemon implements Serializable {
 
     public ArrayList<AttributeMovement> getMovementsGiveDefense() {
         ArrayList<AttributeMovement> stateMovements = gettTributeMovements();
+        System.out.println("TAMANO DE MOVIMIENTOS: " + stateMovements.size());
         ArrayList<AttributeMovement> deffenseGivers = new ArrayList<>();
-
         for (AttributeMovement stateMov : stateMovements) {
             if (stateMov.getStateTo().containsKey("Defense")) {
                 deffenseGivers.add(stateMov);
             }
         }
+        System.out.println("TAMANO DE MOVIMIENTOS DEFENSIVOS: " + deffenseGivers.size());
         return deffenseGivers;
     }
 
@@ -321,6 +337,14 @@ public class Pokemon implements Serializable {
             }
         }
         movements = list;
+    }
+
+    public ArrayList<AttributeEffect> getAtributeEffects(){
+        return attributeEffects;
+    }
+
+    public StatusEffect getStatusEffect(){
+        return statusEffect;
     }
 
     //-------------------BOOLEAN-------------------

@@ -16,9 +16,9 @@ public abstract class MachineTrainer  extends Trainer{
      */
     public void doOtherThen(Pokemon target){
         Random random = new Random();
-        int randomIndex = random.nextInt(4);
-        if (randomIndex == 0) pokemonMovementDecide(target);
-        if (randomIndex == 1) useItem(null);
+        int randomIndex = random.nextInt(3);
+        if (randomIndex == 0) activePokemon.useMovement(pokemonMovementDecide(target),target);
+        if (randomIndex == 1) useItem(inventory.getRandomItem());
         else {changePokemon();}
     }
 

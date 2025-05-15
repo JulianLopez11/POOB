@@ -15,7 +15,8 @@ public abstract class Effect implements Serializable {
 
     public abstract void affectPokemon(Pokemon affectPokemon) throws POOBkemonException;
 
-    public void decrementDuration() {
+    public void decrementDuration() throws POOBkemonException {
+        if (times == 0) throw new POOBkemonException(POOBkemonException.EFFECT_DURATION_OVER);
         times--;
 
     }

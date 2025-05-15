@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Random;
 
 public class AttributeMovement extends Special{
-    private HashMap<String,Integer> stateTo = new HashMap<>();
     private AttributeEffect state;
     private int damageBase = 0;
 
@@ -17,7 +16,7 @@ public class AttributeMovement extends Special{
         return state;
     }
     public HashMap<String,Integer> getStateTo(){
-        return stateTo;
+        return state.getStateTo();
     }
 
 

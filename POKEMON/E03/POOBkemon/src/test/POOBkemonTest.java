@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 import src.domain.*;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.HashMap;
 
 public class POOBkemonTest {
     private POOBkemon game;
@@ -18,6 +20,7 @@ public class POOBkemonTest {
     private Pokemon gardevoir;
     private Physical physicalMove;
     private Special specialMove;
+    private AttributeEffect Burn;
     private StateMovement stateMovement;;
     private Item potion;
     
@@ -44,6 +47,11 @@ public class POOBkemonTest {
                 20, 100, 100, PokemonType.PSIQUICO, 0);
 
         StatusEffect quemadoEffect = new StatusEffect("Quemado", "El Pokémon está quemado y pierde PS cada turno.", 5, 10);
+         Burn = new AttributeEffect("Quemadura ", "Le inflinge daño al inicio de turno.", 2,
+                new HashMap<String, Integer>() {{
+                    put("Defense", -10);
+                    put("PS", -30);
+                }});
 
         stateMovement = new StateMovement("Lanzallamas", "Un potente ataque con fuego que puede causar quemaduras.", 15, 90, 100, PokemonType.FUEGO, quemadoEffect, 0, 90);
 
@@ -279,6 +287,123 @@ public class POOBkemonTest {
         System.out.println("Daño del Pokémon fuerte: " + strongDamage);
         System.out.println("Daño del Pokémon débil: " + weakDamage);
 
+    }
+
+    @Test
+    public void shouldUseAttributeMovementAndIncreaseOrDecreaseStats(){
+        Pokemon machampCopy = machamp.copy();
+        Pokemon gardevoirCopy = gardevoir.copy();
+
+        AttributeMovement burn = new AttributeMovement("Aumentar Ataque", "Aumenta el ataque del Pokémon",
+                10, 100, 100, PokemonType.NORMAL, Burn, 1);
+        machampCopy.addMovement(burn);
+
+        int initialDefense = gardevoirCopy.getDefense();
+        int initialPS = gardevoirCopy.getCurrentPs();
+
+        machampCopy.useMovement(burn, gardevoirCopy);
+        ArrayList<AttributeEffect> effects = gardevoirCopy.getAtributeEffects();
+        for(AttributeEffect effect : effects)
+            System.out.println(effect.getName());
+
+        gardevoirCopy.affectPokemonStatus();
+
+        int defenseAfter = gardevoirCopy.getDefense();
+        int PSAfter = gardevoirCopy.getCurrentPs();
+
+        assertTrue(initialDefense > defenseAfter, "La defensa debería disminuir después de usar el movimiento");
+        assertEquals(initialDefense - 10, defenseAfter, "La defensa debería reducirse en 10 puntos");
+        assertTrue(initialPS > PSAfter, "Los PS deberían disminuir después de usar el movimiento");
+        assertEquals(initialPS - 30, PSAfter, "Los PS deberían reducirse en 30 puntos");
+    }
+
+    @Test
+    public void shouldUseStateMovementAndApplyStatusEffect() {
+        Pokemon machampCopy = machamp.copy();
+        Pokemon gardevoirCopy = gardevoir.copy();
+
+        // Modificar el porcentaje de daño para garantizar que haga efecto
+        StatusEffect quemado = new StatusEffect("Quemado", "El Pokémon está quemado y pierde PS cada turno.", 2, 100);
+
+        StateMovement stateMovement = new StateMovement("Lanzallamas", "Un potente ataque con fuego que puede causar quemaduras.",
+                15, 90, 100, PokemonType.FUEGO, quemado, 0, 90);
+
+        int initialPS = gardevoirCopy.getCurrentPs();
+        System.out.println("PS iniciales: " + initialPS);
+
+        machampCopy.useMovement(stateMovement, gardevoirCopy);
+        StatusEffect effect = gardevoirCopy.getStatusEffect();
+        if (effect != null) {
+            System.out.println("Efecto aplicado: " + effect.getName());
+        } else {
+            System.out.println("No se aplicó ningún efecto");
+            fail("El efecto de estado no se aplicó correctamente");
+        }
+        gardevoirCopy.applyStatusEffects();
+        System.out.println(effect.getDuration());
+        int PSAfter = gardevoirCopy.getCurrentPs();
+        System.out.println("PS después del efecto: " + PSAfter);
+        assertTrue(initialPS > PSAfter, "Los PS deberían disminuir después de usar el movimiento");
+    }
+
+    @Test
+    public void shouldDefensiveTrainerUseDefensiveMovements() {
+        // Configuración
+        DefensiveTrainer defensiveTrainer = new DefensiveTrainer("Defensive Trainer", Color.BLUE);
+        Trainer attackerTrainer = new Trainer("Attacker Trainer", Color.RED);
+        Pokemon machampCopy1 = machamp.copy();
+        Pokemon gardevoirCopy = gardevoir.copy();
+
+        AttributeEffect defense = new AttributeEffect("Descansar", "Descansa ese turno y recupera sus estadisticas principales.", 2,
+                new HashMap<String, Integer>() {{
+                    put("Defense", 50);
+                }}
+        );
+
+        AttributeMovement defenseMove = new AttributeMovement("Defense", "Aumenta defensa", 25, 0, 100, PokemonType.NORMAL, defense, 0);
+        machampCopy1.addMovement(defenseMove);
+        machampCopy1.addMovement(physicalMove);
+        defensiveTrainer.addPokemon(machampCopy1);
+        attackerTrainer.addPokemon(gardevoirCopy);
+        int initialDefense = machampCopy1.getDefense();
+        Movement selectedMovement = defensiveTrainer.decide(gardevoirCopy);
+        assertTrue(selectedMovement instanceof AttributeMovement,
+                "El entrenador defensivo debería seleccionar un movimiento de atributo");
+        assertEquals("Defense", selectedMovement.getName(),
+                "El entrenador defensivo debería seleccionar el movimiento de defensa");
+        machampCopy1.useMovement(selectedMovement, machampCopy1);
+        machampCopy1.affectPokemonStatus();
+        machampCopy1.affectPokemonStatus();
+        System.out.println(machampCopy1.getDefense());
+        int finalDefense = machampCopy1.getDefense();
+        assertTrue(finalDefense > initialDefense,
+                "La defensa debería aumentar después de usar el movimiento defensivo");
+    }
+
+    @Test
+    public void shouldAttackingTrainerUseOffensiveMovements(){
+        AttackingTrainer offensiveTrainer = new AttackingTrainer("Offensive Trainer", Color.RED);
+        Trainer defenderTrainer = new Trainer("Defender Trainer", Color.BLUE);
+        Pokemon machampCopy1 = machamp.copy();
+        Pokemon gardevoirCopy = gardevoir.copy();
+        AttributeEffect Attack = new AttributeEffect("Potenciar Ataque", "Descansa ese turno y recupera sus estadisticas principales.", 1, new HashMap<String, Integer>() {{
+            put("Attack", 50);
+        }});
+        AttributeMovement attack = new AttributeMovement("Attack", "", 25, 0, 100, PokemonType.NORMAL, Attack, 0);
+        Item potion = new NormalPotion();
+        machampCopy1.addMovement(attack);
+        machampCopy1.addMovement(physicalMove);
+        offensiveTrainer.addPokemon(machampCopy1);
+        offensiveTrainer.addItem(potion);
+        defenderTrainer.addPokemon(gardevoirCopy);
+        int initialAttack = machampCopy1.getAttack();
+        Pokemon activePokemon = offensiveTrainer.getActivePokemon();
+        System.out.println(activePokemon.getName());
+        Movement movement = offensiveTrainer.decide(gardevoirCopy);
+        machampCopy1.useMovement(movement, machampCopy1);
+        machampCopy1.affectPokemonStatus();
+        int finalAttack = machampCopy1.getAttack();
+        assertTrue(finalAttack> initialAttack, "El ataque debería aumentar después de usar el movimiento ofensivo");
     }
 
 }

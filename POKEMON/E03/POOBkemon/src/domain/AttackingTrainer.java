@@ -8,11 +8,14 @@ public class AttackingTrainer extends MachineTrainer {
 
     public Movement decide(Pokemon target){
         ArrayList<AttributeMovement> movementsPokemon = inventory.getPokemons().get(activePokemon.getName()).getMovementsGiveAttack();
+        System.out.println("ENTRO EN ATACANTE");
         Movement bestAttackMovement = null;
         double possibleAttackMovement = 0;
         for (int i = 0; i < movementsPokemon.size(); i++){
+            System.out.println("ENTRO EN ATACANTE1");
             double attackMovement = movementsPokemon.get(i).getMultiplicator(target.getPrincipalType());
             if (possibleAttackMovement < attackMovement && movementsPokemon.get(i).getPP() > 0){
+                System.out.println("ENTRO EN ATACANTE2");
                 possibleAttackMovement = attackMovement;
                 bestAttackMovement = movementsPokemon.get(i);
             }
@@ -20,6 +23,7 @@ public class AttackingTrainer extends MachineTrainer {
         if (bestAttackMovement != null){
             return bestAttackMovement;
         }
+        System.out.println("MOVIMIENTO ALEATORIO");
         return activePokemon.aleatoryMovement(target);
     }
 }

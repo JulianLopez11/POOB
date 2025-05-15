@@ -52,6 +52,14 @@ public class Inventory implements Serializable {
 
 
     //-------------------GETTERS-------------------
+    public Item getRandomItem(){
+        Random random = new Random();
+        int randomIndex = random.nextInt(items.size());
+        String itemName = (String) items.keySet().toArray()[randomIndex];
+        Item item = items.get(itemName);
+        items.remove(itemName);
+        return item;
+    }
     /**
      * Obtiene todos los ítems del inventario
      * @return Lista con todos los ítems

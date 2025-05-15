@@ -2,24 +2,21 @@ package src.presentation;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Panel para gestionar y mostrar la batalla de Pokémon entre dos jugadores.
  */
 public class FightsPanel extends JPanel {
     private boolean inBattle = false;
-    private Timer turnTimer;
+    //private Timer turnTimer;
     private POOBkemonGUI mainGUI;
     private ImageIcon background;
     private ImageIcon playerPokemon;
     private ImageIcon opponentPokemon;
-    private JButton fightButton;
+    private JButton atackButton;
     private JButton bagButton;
     private JButton pokemonButton;
     private JButton runButton;
@@ -72,7 +69,7 @@ public class FightsPanel extends JPanel {
             System.err.println("Error: No se pudieron cargar las imágenes. Verifica las rutas.");
         }
 
-        fightButton = createOptionButton("FIGHT");
+        atackButton = createOptionButton("ATACK");
         bagButton = createOptionButton("BAG");
         pokemonButton = createOptionButton("POKÉMON");
         runButton = createOptionButton("RUN");
@@ -90,12 +87,12 @@ public class FightsPanel extends JPanel {
         turnLabel.setHorizontalAlignment(SwingConstants.CENTER);
         add(turnLabel);
 
-        add(fightButton);
+        add(atackButton);
         add(bagButton);
         add(pokemonButton);
         add(runButton);
         add(pauseButton);
-        buttons.add(fightButton);
+        buttons.add(atackButton);
         buttons.add(bagButton);
         buttons.add(pokemonButton);
         buttons.add(runButton);
@@ -582,7 +579,7 @@ public class FightsPanel extends JPanel {
         int buttonMarginX = 5;
         int buttonMarginY = 5;
 
-        fightButton.setBounds(optionsBoxX + buttonMarginX, optionsBoxY + buttonMarginY, buttonWidth, buttonHeight);
+        atackButton.setBounds(optionsBoxX + buttonMarginX, optionsBoxY + buttonMarginY, buttonWidth, buttonHeight);
         bagButton.setBounds(optionsBoxX + buttonWidth + 2 * buttonMarginX, optionsBoxY + buttonMarginY, buttonWidth, buttonHeight);
         pokemonButton.setBounds(optionsBoxX + buttonMarginX, optionsBoxY + buttonHeight + 2 * buttonMarginY, buttonWidth, buttonHeight);
         runButton.setBounds(optionsBoxX + buttonWidth + 2 * buttonMarginX, optionsBoxY + buttonHeight + 2 * buttonMarginY, buttonWidth, buttonHeight);
@@ -937,9 +934,9 @@ public class FightsPanel extends JPanel {
 
     public void run() {
         JOptionPane.showMessageDialog(this, "El jugador ha decidido huir.", "Fin del Combate", JOptionPane.INFORMATION_MESSAGE);
-        if (turnTimer != null) {
-            turnTimer.stop();
-        }
+//        if (turnTimer != null) {
+//            turnTimer.stop();
+//        }
         inBattle = false;
         if (mainGUI != null) {
             mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
@@ -969,8 +966,8 @@ public class FightsPanel extends JPanel {
     /**
      * Obtiene el botón de "PELEA".
      */
-    public JButton getFightButton() {
-        return fightButton;
+    public JButton getAtackButton() {
+        return atackButton;
     }
 
     /**

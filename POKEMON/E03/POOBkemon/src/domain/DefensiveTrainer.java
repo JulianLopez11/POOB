@@ -19,19 +19,22 @@ public class DefensiveTrainer extends MachineTrainer { ;
     @Override
     public Movement decide(Pokemon target){ //FALTA
         ArrayList<AttributeMovement> movementsPokemon = inventory.getPokemons().get(activePokemon.getName()).getMovementsGiveDefense();
+        System.out.println("ENTRO EN DEFENSIVO");
         Movement bestMovementDefensive = null;
         int status = 0;
         for (int i = 0; i < movementsPokemon.size(); i++){
+            System.out.println("ENTRO EN DEFENSIVO1");
             if (movementsPokemon.get(i).getStateTo().get("Defense") > status && movementsPokemon.get(i).getPP() > 0){
+                System.out.println("ENTRO EN DEFENSIVO2");
                 status = movementsPokemon.get(i).getStateTo().get("Defense");
                 bestMovementDefensive = movementsPokemon.get(i);
             }
         }
-
         if (bestMovementDefensive != null){
             return bestMovementDefensive;
         }
         else{
+            System.out.println("FALLO");
             doOtherThen(target);
             return null;
         }
