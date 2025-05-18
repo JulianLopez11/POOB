@@ -5,6 +5,7 @@ import src.domain.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.io.File;
 import java.util.*;
 
 public class POOBkemonGUI extends JFrame {
@@ -27,6 +28,12 @@ public class POOBkemonGUI extends JFrame {
     protected TrainersPanel trainersPanel;
     protected MovementsSelectionPanel movementsPanel;
     protected ItemsPanel itemsPanel;
+    private JMenuBar menuBar;
+    private JMenu fileMenu;
+    private JMenuItem loadGameItem;
+    private JMenuItem saveGameItem;
+    private JMenuItem exitItem;
+
     // Paneles de acciones de batalla
     private JPanel movesPanel;
     private JPanel bagPanel;
@@ -51,6 +58,8 @@ public class POOBkemonGUI extends JFrame {
         pooBkemon.deserializateGame();
         prepareElements();
         prepareActions();
+        prepareElementsMenu();
+        prepareActionsMenu();
     }
 
     public void prepareElements() {
@@ -105,9 +114,32 @@ public class POOBkemonGUI extends JFrame {
         contentPanel.add(itemsPanel, "ITEMS");
     }
 
+    private void prepareElementsMenu() {
+        JMenuBar menuBar = new JMenuBar();
+        JMenu fileMenu = new JMenu("Archivo");
+        loadGameItem = new JMenuItem("Cargar Juego");
+        saveGameItem = new JMenuItem("Guardar Juego");
+        exitItem = new JMenuItem("Salir");
+        fileMenu.add(loadGameItem);
+        fileMenu.addSeparator();
+        fileMenu.add(saveGameItem);
+        fileMenu.addSeparator();
+        fileMenu.add(exitItem);
+        menuBar.add(fileMenu);
+        setJMenuBar(menuBar);
+    }
+
+
+
     //==========================================================================
     // 3. CONFIGURACIÓN DE ACCIONES Y EVENTOS
     //==========================================================================
+    public void prepareActionsMenu(){
+        loadGameItem.addActionListener(e -> {fightsPanel.loadGame();
+        cardLayout.show(contentPanel, "BATALLA");});
+        saveGameItem.addActionListener(e -> optionSave());
+        exitItem.addActionListener(e -> exit());
+    }
 
     public void prepareActions() {
         addWindowListener(new WindowAdapter() {
@@ -133,7 +165,7 @@ public class POOBkemonGUI extends JFrame {
         trainersPanel.getConfirmButton().addActionListener(e -> confirmTrainers());
         // Acciones de selección de Pokémon
         pokemonSelectionPanel.getCancelButton().addActionListener(e -> backToOptions());
-        pokemonSelectionPanel.getGoToMovementsButton().addActionListener(e -> {gotToMovements();});
+        pokemonSelectionPanel.getGoToMovementsButton().addActionListener(e -> gotToMovements());
         // Acciones de selección de movimientos
         movementsPanel.getSelectItemsButton().addActionListener(e -> {
             itemsPanel.initialize(this);
@@ -340,11 +372,9 @@ public class POOBkemonGUI extends JFrame {
             e.printStackTrace();
         }
     }
-
     //==========================================================================
     // 9. ACCESO A DATOS Y CREACIÓN DE RECURSOS
     //==========================================================================
-
     public HashMap<String, Movement> createDefaultMovements() {
         HashMap<String, Movement> finalMovements = new HashMap<>();
         TreeMap<String, Movement> arrayMovements = pooBkemon.getDefaultMovementsMap();
@@ -400,6 +430,38 @@ public class POOBkemonGUI extends JFrame {
                 System.out.println("No hay movimientos disponibles");
         }
         return movements;
+    }
+
+    protected void optionOpen(){
+        JFileChooser fileChooser = new JFileChooser();
+        int result = fileChooser.showOpenDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File selectedFile = fileChooser.getSelectedFile();
+            try {
+                POOBkemon loadedPoobKemon = pooBkemon.cargarJuego(selectedFile);
+                if (loadedPoobKemon != null) {
+                    pooBkemon = loadedPoobKemon;
+                    System.out.println(loadedPoobKemon.getTrainers().keySet());
+                    JOptionPane.showMessageDialog(this, "File opened successfully", "Success", JOptionPane.INFORMATION_MESSAGE);
+                }
+            }catch (POOBkemonException e){
+                JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void optionSave(){
+        JFileChooser fileChooser = new JFileChooser();
+        int result = fileChooser.showSaveDialog(this);
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File selectedFile = fileChooser.getSelectedFile();
+            try {
+                pooBkemon.guardarJuego(selectedFile);
+                JOptionPane.showMessageDialog(this, "File saved successfully", "Success", JOptionPane.INFORMATION_MESSAGE);
+            }catch (POOBkemonException e){
+                JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 
     public static void main(String[] args) {

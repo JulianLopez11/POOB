@@ -50,7 +50,7 @@ public class HomeScreenPanel extends JPanel {
         super.paintComponent(g);
         repaint();
         revalidate();
-        ImageIcon back = new ImageIcon(getClass().getResource("/resources/escenas/" + "inicio" + ".PNG"));
+        ImageIcon back = new ImageIcon(getClass().getResource("/resources/escenas/" + "start2" + ".GIF"));
         g.drawImage(back.getImage(), 0, 0, getWidth(), getHeight(), this);
     }
 }

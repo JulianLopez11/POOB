@@ -1,14 +1,9 @@
 package src.domain;
-import com.sun.source.tree.Tree;
-import org.junit.platform.commons.function.Try;
-import src.presentation.POOBkemonGUI;
 
-import javax.swing.Timer.*;
 import javax.swing.*;
 import java.awt.*;
 import java.io.*;
 import java.util.*;
-import java.awt.event.*;
 
 /**
  * Clase principal que gestiona el juego POOBkemon
@@ -27,13 +22,10 @@ public class POOBkemon implements Serializable{
     private boolean gameOver = false;
     private Trainer winner = null;
     private Movement lastAction = null;
-
     public POOBkemon() {
         defaultGame();
         serializateGame();
-
     }
-
     public void defaultGame() {
         pokedex.clear();
         Pokemon venusour = new Pokemon("Venusour", 100, 364, 289, 328, 291, 328, 284, PokemonType.PLANTA, PokemonType.VENENO, 3);
@@ -236,7 +228,6 @@ public class POOBkemon implements Serializable{
         addPokemon(slaking1);
         addPokemon(golduck1);
 
-
         Item psPotion = new NormalPotion();
         Item superPotion = new SuperPotion();
         Item hyperPotion = new HyperPotion();
@@ -370,7 +361,6 @@ public class POOBkemon implements Serializable{
         if( trainer2.getActivePokemon() == null){
             throw new POOBkemonException(POOBkemonException.INVALID_POKEMON);
         }
-
     }
 
     public void verifyTurnMachine(){
@@ -502,11 +492,48 @@ public class POOBkemon implements Serializable{
         }
     }
 
-
     public void serializateGame(){
         String fileName = "gameData";
         serializateGame(fileName);
     }
+
+    public void guardarJuego(File file) throws POOBkemonException{
+        if (file == null) {
+            throw new POOBkemonException("El archivo especificado es nulo");
+        }
+        try {
+            ObjectOutputStream out = new ObjectOutputStream((new FileOutputStream(file)));
+            out.writeObject(this);
+            out.close();
+        } catch (IOException e) {
+            throw new POOBkemonException("Error de entrada/salida al escribir el archivo: " + file.getName());
+        }
+    }
+
+    public POOBkemon cargarJuego(File file) throws POOBkemonException {
+        if (file == null) {
+            throw new POOBkemonException("El archivo especificado es nulo");
+        }
+        if (!file.exists()) {
+            throw new POOBkemonException("No se encontró el archivo: " + file.getAbsolutePath());
+        }
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            Object deserialize = in.readObject();
+            if (deserialize instanceof POOBkemon) {
+                return (POOBkemon) deserialize;
+            } else {
+                throw new POOBkemonException("El archivo no contiene un objeto de tipo City válido");
+            }
+        } catch (FileNotFoundException e) {
+            throw new POOBkemonException("No se pudo encontrar el archivo: " + file.getName());
+        } catch (ClassNotFoundException e) {
+            throw new POOBkemonException("No se encontró la definición de la clase al deserializar");
+        } catch (IOException e) {
+            throw new POOBkemonException("Error de entrada/salida al leer el archivo: " + file.getName());
+        }
+    }
+
+
 
     //------------------Deserializate Game-------------------
     private POOBkemon deserializateGame(String fileName) {
