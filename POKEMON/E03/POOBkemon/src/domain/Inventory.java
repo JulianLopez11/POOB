@@ -68,6 +68,14 @@ public class Inventory implements Serializable {
         return items;
     }
 
+    public ArrayList<String> getItemsArray(){
+        ArrayList<String> itemsArray = new ArrayList<>();
+        for (Item item : items.values()) {
+            itemsArray.add(item.getName());
+        }
+        return itemsArray;
+    }
+
     /**
      * Obtiene todos los Pokémon del inventario
      * @return Lista con todos los Pokémon
@@ -101,11 +109,18 @@ public class Inventory implements Serializable {
     }
 
     public ArrayList<Pokemon> getAlivePokemons(){
-        ArrayList<Pokemon> poke= new ArrayList<Pokemon> ();
+        ArrayList<Pokemon> poke= new ArrayList<Pokemon>();
         for(Pokemon p: pokemons.values()){
             if(p.isAlive()) poke.add(p);
         }
         return poke;
+    }
+
+    public Pokemon getPokemonByName(String name) throws POOBkemonException{
+        for (Map.Entry<String, Pokemon> entry :pokemons.entrySet()){
+            if (name.equals(entry.getKey())) return entry.getValue();
+        }
+        throw new POOBkemonException(POOBkemonException.INVALID_POKEMON);
     }
 
     public boolean isDefeated(){

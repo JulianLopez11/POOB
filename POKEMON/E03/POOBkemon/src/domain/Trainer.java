@@ -16,7 +16,6 @@ import java.io.Serializable;
 public class Trainer implements Serializable {
     protected String nombre;
     protected Color color;
-    protected List<Pokemon> team;
     protected Inventory inventory;
     protected Pokemon activePokemon;
 
@@ -29,7 +28,7 @@ public class Trainer implements Serializable {
         nombre = name;
         this.color = color;
         inventory = new Inventory();
-        team = new ArrayList<>();
+
     }
 
 
@@ -53,19 +52,28 @@ public class Trainer implements Serializable {
     /**
      * Cambia el Pokémon activo
      *
-     * @param pokemon Pokémon a cambiar
+     * @param newPokemon Pokémon a cambiar
      * @return true si se cambió correctamente, false en caso contrario
      */
-    public boolean switchPokemon(Pokemon pokemon) {
-        if (pokemon.isFainted()) return false;
-        setPokemonInUse(pokemon);
-        return true;
+    public void changePokemon(Pokemon newPokemon) throws POOBkemonException{
+        if (!inventory.contains(newPokemon)) throw new POOBkemonException(POOBkemonException.INVALID_POKEMON);
+        if(!newPokemon.isAlive()) throw new POOBkemonException(POOBkemonException.INVALID_POKEMON);
+        setPokemonInUse(newPokemon);
     }
 
     public void setPokemonInUse(Pokemon pokemonNew){
         if (pokemonNew != null && pokemonNew.isAlive()){
             activePokemon = pokemonNew;
         }
+    }
+
+    public void useMovement(String movement,Pokemon target){
+        Movement move = activePokemon.getMovement(movement);
+        activePokemon.useMovement(move, target);
+    }
+
+    public void changePokemon(String pokemon) throws POOBkemonException{
+        changePokemon(inventory.getPokemonByName(pokemon));
     }
 
     /**
@@ -92,6 +100,14 @@ public class Trainer implements Serializable {
         return true;
     }
 
+    public void useItem(String item) {
+        for (Item i : inventory.getItems().values()) {
+            if (i.getName().equals(item)) {
+                useItem(activePokemon, i);
+            }
+        }
+    }
+
     /**
      * Obtiene el nombre del entrenador
      *
@@ -110,22 +126,19 @@ public class Trainer implements Serializable {
         this.nombre = nombre;
     }
 
-    /**
-     * Obtiene el equipo de Pokémon
-     *
-     * @return Lista con los Pokémon del equipo
-     */
-    public List<Pokemon> getTeam() {
-        return new ArrayList<>(team);
-    }
 
-    /**
-     * Obtiene el Pokémon activo
-     *
-     * @return Pokémon activo actual
-     */
-    public Pokemon getActivePokemon() {
-        return activePokemon;
+
+    public Pokemon getActivePokemon(){
+        if (activePokemon != null && activePokemon.isAlive()){
+            return activePokemon;
+        }
+
+        if (inventory != null && !inventory.getAlivePokemons().isEmpty()){
+            activePokemon = inventory.getAlivePokemons().get(0);
+            return activePokemon;
+        }
+
+        return null; //CAMBIADO
     }
 
     /**
@@ -143,22 +156,7 @@ public class Trainer implements Serializable {
      * @return true si todos están debilitados, false si al menos uno sigue en pie
      */
     public boolean isDefeated() {
-        for (Pokemon pokemon : team) {
-            if (!pokemon.isFainted()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    public ArrayList<Pokemon> getAlivePokemons() {
-        ArrayList<Pokemon> alivePokemons = new ArrayList<>();
-        for (Pokemon pokemon : team) {
-            if (!pokemon.isFainted()) {
-                alivePokemons.add(pokemon);
-            }
-        }
-        return alivePokemons;
+        return inventory.isDefeated();
     }
 
     /**
@@ -174,8 +172,4 @@ public class Trainer implements Serializable {
         return null;
     }
 
-    @Override
-    public String toString() {
-        return "Pokémon: " + team.size();
-    }
 }

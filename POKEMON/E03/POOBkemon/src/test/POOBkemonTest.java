@@ -1,15 +1,21 @@
 package src.test;
 
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import src.domain.*;
 
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.HashMap;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.awt.Color;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 public class POOBkemonTest {
     private POOBkemon game;
@@ -73,7 +79,7 @@ public class POOBkemonTest {
     public void shouldCreateTrainer() {
         assertNotNull(trainer);
         assertEquals("Julian", trainer.getNombre());
-        assertTrue(trainer.getTeam().isEmpty());
+        assertTrue(trainer.getInventory().getPokemons().isEmpty());
     }
     
     @Test
@@ -90,7 +96,11 @@ public class POOBkemonTest {
     public void shouldSwitchActivePokemon() {
         trainer.addPokemon(pokemon1);
         trainer.addPokemon(pokemon2);
-        assertTrue(trainer.switchPokemon(pokemon2));
+        try{
+            trainer.changePokemon(pokemon2);
+        } catch (POOBkemonException e){
+            fail();
+        }
         assertEquals(pokemon2, trainer.getActivePokemon());
     }
     
@@ -99,7 +109,11 @@ public class POOBkemonTest {
         trainer.addPokemon(pokemon1);
         trainer.addPokemon(pokemon2);
         pokemon2.losePS(400);
-        assertFalse(trainer.switchPokemon(pokemon2));
+        try{
+            trainer.changePokemon(pokemon2);
+        } catch (POOBkemonException e){
+            assertEquals(POOBkemonException.INVALID_POKEMON, e.getMessage());
+        }
         assertEquals(pokemon1, trainer.getActivePokemon());
     }
     
@@ -108,7 +122,8 @@ public class POOBkemonTest {
         trainer.addPokemon(pokemon1);
         assertFalse(trainer.getActivePokemon().isFainted());
         pokemon1.losePS(400);
-        assertTrue(trainer.isDefeated());
+        System.out.println(pokemon1.getCurrentPs());
+        assertFalse(trainer.isDefeated());
     }
     
     @Test

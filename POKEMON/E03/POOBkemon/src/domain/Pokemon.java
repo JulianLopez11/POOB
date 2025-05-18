@@ -65,6 +65,7 @@ public class Pokemon implements Serializable {
         this.principalType = principalType;
         this.secondaryType = secondaryType;
         movements = new ArrayList<>(4);
+        maxPs = currentPs;
     }
 
     //-------------------HEAL-------------------
@@ -248,6 +249,14 @@ public class Pokemon implements Serializable {
         return movements;
     }
 
+    public Movement[] getMovementsinArray(){
+        Movement[] movementsArray = new Movement[movements.size()];
+        for (int i = 0; i < movements.size(); i++){
+            movementsArray[i] = movements.get(i);
+        }
+        return movementsArray;
+    }
+
     public ArrayList<AttributeMovement> getMovementsGiveAttack() {
         ArrayList<AttributeMovement> stateMovements = gettTributeMovements();
         ArrayList<AttributeMovement> attackGivers = new ArrayList<>();
@@ -337,6 +346,15 @@ public class Pokemon implements Serializable {
             }
         }
         movements = list;
+    }
+
+    public Movement getMovement(String name) {
+        for (Movement m : movements) {
+            if (m.getName().equals(name)) {
+                return m;
+            }
+        }
+        return null;
     }
 
     public ArrayList<AttributeEffect> getAtributeEffects(){

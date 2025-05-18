@@ -1,5 +1,6 @@
 package src.domain;
 import com.sun.source.tree.Tree;
+import org.junit.platform.commons.function.Try;
 import src.presentation.POOBkemonGUI;
 
 import javax.swing.Timer.*;
@@ -21,10 +22,16 @@ public class POOBkemon implements Serializable{
     private TreeMap<String, Pokemon> pokedex = new TreeMap<>();
     private TreeMap<String, Movement> defaultMovementsMap = new TreeMap<>();
     private HashMap<String, Item> defaultItemsMap = new HashMap<>();
+    private ArrayList<Trainer> turnsTrainers = new ArrayList<>();
+    private int currentTurn = 0;
+    private boolean gameOver = false;
+    private Trainer winner = null;
+    private Movement lastAction = null;
 
     public POOBkemon() {
         defaultGame();
         serializateGame();
+
     }
 
     public void defaultGame() {
@@ -305,6 +312,133 @@ public class POOBkemon implements Serializable{
         addTrainer(player2);
     }
 
+    public void initializateBattle(String player1, String player2){
+        Trainer trainer1 = trainers.get(player1);
+        Trainer trainer2 = trainers.get(player2);
+        if (trainer1 == null || trainer2 == null) {
+            JOptionPane.showMessageDialog(null, "Los trainers no existen");
+            return;
+        }
+        turnsTrainers.add(trainer1);
+        turnsTrainers.add(trainer2);
+        currentTurn = 0;
+        winner = null;
+        gameOver = false;
+
+    }
+
+    public void useMovement(String movement){
+        Trainer currentTrainer = turnsTrainers.get(currentTurn);
+        Trainer opponentTrainer = turnsTrainers.get((currentTurn + 1) % 2);
+        System.out.println("Turno: " + currentTrainer.getNombre());
+        currentTrainer.getActivePokemon().affectPokemonStatus();
+        currentTrainer.useMovement(movement, opponentTrainer.getActivePokemon());
+    }
+
+    public void changePokemon(String pokemonName){
+        Trainer currentTrainer = turnsTrainers.get(currentTurn);
+        Trainer opponentTrainer = turnsTrainers.get((currentTurn + 1) % 2);
+        currentTrainer.getActivePokemon().affectPokemonStatus();
+        try {
+            currentTrainer.changePokemon(pokemonName);
+        }catch (POOBkemonException e){
+            System.out.println(e.getMessage());
+        }
+    }
+
+    public void afterAction() throws POOBkemonException{
+        Trainer current = turnsTrainers.get(currentTurn);
+        Trainer opponent = turnsTrainers.get((currentTurn + 1) % 2);
+        verifyTurnMachine();
+        checkBattleState();
+    }
+
+    private void checkBattleState() throws POOBkemonException{
+        Trainer trainer1 = turnsTrainers.get(0);
+        Trainer trainer2 = turnsTrainers.get(1);
+        if(!trainer1.isDefeated()){
+            gameOver = true;
+            winner = trainer2;
+        }
+        else if(!trainer2.isDefeated()){
+            gameOver = true;
+            winner = trainer1;
+        }
+        if(trainer1.getActivePokemon() == null){
+            throw new POOBkemonException(POOBkemonException.INVALID_POKEMON);
+        }
+        if( trainer2.getActivePokemon() == null){
+            throw new POOBkemonException(POOBkemonException.INVALID_POKEMON);
+        }
+
+    }
+
+    public void verifyTurnMachine(){
+        Trainer current = turnsTrainers.get(currentTurn);
+        Trainer opponent = turnsTrainers.get((currentTurn + 1) % 2);
+        if (lastAction!= null) {
+            lastAction = opponent.decide(current.getActivePokemon());
+            System.out.println("Ya jugue maquina?: " + lastAction);
+            if (lastAction != null){
+                advanceTurn();
+            }
+        }
+        else{
+            advanceTurn();
+        }
+    }
+
+    private void advanceTurn(){
+        currentTurn = (currentTurn + 1) % turnsTrainers.size();
+    }
+
+    public void resetTurns(){
+        currentTurn = 0;
+    }
+
+    public void useItem(String item) throws POOBkemonException{
+        System.out.println(getCurrentTrainer().getNombre());
+        getCurrentTrainer().useItem(item);
+        afterAction();
+    }
+
+    public void leaveGame(){
+        gameOver = true;
+        winner = null;
+        trainers.clear();
+        pokedex.clear();
+        defaultItemsMap.clear();
+        defaultMovementsMap.clear();
+        turnsTrainers.clear();
+        currentTurn = 0;
+        lastAction = null;
+    }
+
+    public void addNewPokemon(String entrenador, String pokemon,Movement m1,Movement m2, Movement m3, Movement m4){
+        Pokemon pokemon1 = pokedex.get(pokemon).copy();
+        pokemon1.setMovements(new Movement[]{m1,m2,m3,m4});
+        trainers.get(entrenador).addPokemon(pokemon1);
+    }
+
+    public void addNewTrainer(String name, Color color) throws POOBkemonException{
+        if (trainers.containsKey(name)) throw new POOBkemonException(POOBkemonException.INVALID_VALUES);
+        trainers.put(name, new Trainer(name,color));
+    }
+
+
+
+    public Trainer getCurrentTrainer(){
+        return turnsTrainers.get(currentTurn);
+    }
+
+    public Trainer getOpponentTrainer(){
+        return turnsTrainers.get((currentTurn + 1) % 2);
+    }
+
+    public Trainer getTrainer(String name) {
+        return trainers.get(name);
+    }
+
     public void addPokemon(Pokemon pokemon) {
         pokedex.put(pokemon.getName(), pokemon);
     }
@@ -339,6 +473,18 @@ public class POOBkemon implements Serializable{
 
     public HashMap<String, Trainer> getTrainers() {
         return trainers;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    public String getWinner(){
+        if (winner != null) {
+            return winner.getNombre();
+        } else {
+            return null;
+        }
     }
 
     //------------------Serializate Game-------------------
