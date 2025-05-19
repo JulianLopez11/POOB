@@ -24,7 +24,11 @@ public class ChangingTrainer extends MachineTrainer {
             }
         }
         if (pokemonActual.equals(activePokemon)){
-            doOtherThen(target);
+            try {
+                doOtherThen(target);
+            }catch (POOBkemonException e){
+                System.out.println(e.getMessage());
+            }
         }
         return null;
     }

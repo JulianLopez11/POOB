@@ -21,6 +21,7 @@ public class AttackingTrainer extends MachineTrainer {
             }
         }
         if (bestAttackMovement != null){
+            activePokemon.affectPokemonStatus();
             return bestAttackMovement;
         }
         System.out.println("MOVIMIENTO ALEATORIO");

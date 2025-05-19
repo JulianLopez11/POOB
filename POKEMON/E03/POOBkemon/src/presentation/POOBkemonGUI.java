@@ -24,12 +24,12 @@ public class POOBkemonGUI extends JFrame {
     protected PokedexPanel pokedexPanel;
     protected OptionsPvsPPanel optionsPvsPPanel;
     protected FightsPanel fightsPanel;
+    protected FightPanelMvM fightPanelMvM; // Nuevo panel para batallas automáticas
     protected PokemonSelectionPanel pokemonSelectionPanel;
     protected TrainersPanel trainersPanel;
     protected MovementsSelectionPanel movementsPanel;
     protected ItemsPanel itemsPanel;
-    private JMenuBar menuBar;
-    private JMenu fileMenu;
+    protected MachineVsMachinePanel machineVsMachinePanel;
     private JMenuItem loadGameItem;
     private JMenuItem saveGameItem;
     private JMenuItem exitItem;
@@ -42,13 +42,6 @@ public class POOBkemonGUI extends JFrame {
     protected POOBkemon pooBkemon;
     protected String player1;
     protected String player2;
-    // Estado de batalla
-    private boolean inBattle = false;
-    private boolean isPaused = false;
-    //private Timer turnTimer;
-    private int currentTurn = 1;
-    private static final int TURN_DURATION = 20 * 1000; // 20 segundos en milisegundos
-
     //==========================================================================
     // 2. CONSTRUCTOR E INICIALIZACIÓN
     //==========================================================================
@@ -84,6 +77,11 @@ public class POOBkemonGUI extends JFrame {
         fightsPanel = new FightsPanel(this);
         fightsPanel.setLayout(null);
         contentPanel.add(fightsPanel, "BATALLA");
+        
+        // Nuevo panel para batallas automáticas
+        fightPanelMvM = new FightPanelMvM(this);
+        fightPanelMvM.setLayout(null);
+        contentPanel.add(fightPanelMvM, "BATALLA_AUTOMATICA");
 
         trainersPanel = new TrainersPanel();
         contentPanel.add(trainersPanel, "ENTRENADORES");
@@ -105,6 +103,10 @@ public class POOBkemonGUI extends JFrame {
         pokemonTeamPanel = new JPanel();
         pokemonTeamPanel.setLayout(new GridLayout(0, 2, 10, 10));
         contentPanel.add(pokemonTeamPanel, "POKEMON_TEAM");
+
+        machineVsMachinePanel = new MachineVsMachinePanel(this);
+        contentPanel.add(machineVsMachinePanel, "MACHINE_VS_MACHINE");
+
 
         ArrayList<String> pokedexImages = new ArrayList<>(pooBkemon.getPokedex().keySet());
         pokedexPanel = new PokedexPanel(pokedexImages);
@@ -154,7 +156,7 @@ public class POOBkemonGUI extends JFrame {
         playPanel.getBackButton().addActionListener(e -> cardLayout.show(contentPanel, "INICIO"));
         playPanel.getPokedexButton().addActionListener(e -> cardLayout.show(contentPanel, "POKEDEX"));
         playPanel.getPVsPButton().addActionListener(e -> cardLayout.show(contentPanel, "OPCIONES"));
-        playPanel.getMVsMButton().addActionListener(e -> cardLayout.show(contentPanel, "BATALLA"));
+        playPanel.getMVsMButton().addActionListener(e -> cardLayout.show(contentPanel, "MACHINE_VS_MACHINE"));
         pokedexPanel.getBackButton().addActionListener(e -> cardLayout.show(contentPanel, "JUGAR"));
         // Acciones de opciones de juego
         optionsPvsPPanel.getBackButton().addActionListener(e -> cardLayout.show(contentPanel, "JUGAR"));
@@ -182,6 +184,9 @@ public class POOBkemonGUI extends JFrame {
             itemsPanel.confirmSelection();
             prepareForBattle();
         });
+        machineVsMachinePanel.getBackButton().addActionListener(e -> cardLayout.show(contentPanel, "JUGAR"));
+        machineVsMachinePanel.getStartBattleButton().addActionListener(e -> startMachineBattle());
+
     }
 
     public void createTrainer(String trainerEscogido ,Color color){
@@ -372,6 +377,11 @@ public class POOBkemonGUI extends JFrame {
             e.printStackTrace();
         }
     }
+
+    public void prepareForBattleMachines(){
+        startMachineBattle();
+    }
+
     //==========================================================================
     // 9. ACCESO A DATOS Y CREACIÓN DE RECURSOS
     //==========================================================================
@@ -461,6 +471,32 @@ public class POOBkemonGUI extends JFrame {
             }catch (POOBkemonException e){
                 JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
             }
+        }
+    }
+
+    /**
+     * Inicia una batalla entre máquinas con los tipos seleccionados
+     */
+    private void startMachineBattle() {
+        try {
+            String trainer1Name = machineVsMachinePanel.getSelectedTrainer1Type();
+            String trainer2Name = machineVsMachinePanel.getSelectedTrainer2Type();
+            
+            if (trainer1Name != null && trainer2Name != null) {
+                player1 = trainer1Name;
+                player2 = trainer2Name;
+                
+                // Cambiar a la pantalla de batalla automática
+                cardLayout.show(contentPanel, "BATALLA_AUTOMATICA");
+                
+                // Iniciar la batalla en el panel de batalla automática
+                fightPanelMvM.startBattle(trainer1Name, trainer2Name);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,
+                "Error al iniciar la batalla: " + ex.getMessage(),
+                "Error", JOptionPane.ERROR_MESSAGE);
+            ex.printStackTrace();
         }
     }
 

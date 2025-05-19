@@ -13,9 +13,9 @@ public class FightsPanel extends JPanel {
     // 1. DECLARACIÓN DE VARIABLES
     //==========================================================================
     // Referencia a la interfaz principal
-    private POOBkemonGUI mainGUI;
+    protected POOBkemonGUI mainGUI;
     // Estado de la batalla
-    private boolean inBattle = false;
+    protected boolean inBattle = false;
     private boolean isPlayer1Turn = true; // true = turno del jugador 1, false = turno del jugador 2
     // Elementos gráficos de batalla
     private ImageIcon background;
@@ -82,11 +82,11 @@ public class FightsPanel extends JPanel {
         player2Name = mainGUI.player2;
         loadResources();
         initializeComponents();
+        initializeTimer();
         initializeActionPanels();
         addComponents();
         setButtons();
         prepareActions();
-        initializeTimer();
     }
     /**
      * Carga los recursos gráficos necesarios
@@ -303,7 +303,7 @@ public class FightsPanel extends JPanel {
             e.printStackTrace();
         }
     }
-    
+
     /**
      * Prepara las acciones de los botones
      */
@@ -332,7 +332,7 @@ public class FightsPanel extends JPanel {
      * @param text El texto que se mostrará en el botón.
      * @return El botón creado.
      */
-    private JButton createOptionButton(String text) {
+    protected JButton createOptionButton(String text) {
         JButton button = new JButton(text);
         button.setFocusPainted(false);
         button.setBorderPainted(false);
@@ -390,7 +390,7 @@ public class FightsPanel extends JPanel {
     /**
      * Reposiciona los botones de opciones en la interfaz.
      */
-    private void repositionButtons() {
+    protected void repositionButtons() {
         int panelWidth = getWidth();
         int panelHeight = getHeight();
         int rawTextBoxHeight = (int) (panelHeight * TEXT_BOX_HEIGHT_RATIO);
@@ -445,24 +445,24 @@ public class FightsPanel extends JPanel {
                     Pokemon pokemon1 = trainer1.getActivePokemon();
                     Pokemon pokemon2 = trainer2.getActivePokemon();
                     if (pokemon1 != null && pokemon2 != null) {
-                        drawHealthBarWithInfo(g, playerX, playerY - 20, playerPokemonSize, 
+                        drawHealthBarWithInfo(g, playerX, playerY - 20, playerPokemonSize,
                                 pokemon1.getCurrentPs(), pokemon1.getMaxPs(),
-                                pokemon1.getName() + " (" + trainer1.getNombre() + ")", 
+                                pokemon1.getName() + " (" + trainer1.getNombre() + ")",
                                 pokemon1.getLevel(), Color.GREEN);
-                        drawHealthBarWithInfo(g, opponentX, opponentY - 20, opponentPokemonSize, 
+                        drawHealthBarWithInfo(g, opponentX, opponentY - 20, opponentPokemonSize,
                                 pokemon2.getCurrentPs(), pokemon2.getMaxPs(),
-                                pokemon2.getName() + " (" + trainer2.getNombre() + ")", 
-                                pokemon2.getLevel(), Color.RED);
+                                pokemon2.getName() + " (" + trainer2.getNombre() + ")",
+                                pokemon2.getLevel(), Color.green);
                     }
                 }
             } catch (Exception e) {
                 System.err.println("Error obteniendo datos de Pokémon: " + e.getMessage());
             }
         } else {
-            drawHealthBarWithInfo(g, playerX, playerY - 20, playerPokemonSize, playerHealth, mainGUI.pooBkemon.getCurrentTrainer().getActivePokemon().getMaxPs(),
+            drawHealthBarWithInfo(g, playerX, playerY - 20, playerPokemonSize, mainGUI.pooBkemon.getCurrentTrainer().getActivePokemon().getCurrentPs(), mainGUI.pooBkemon.getCurrentTrainer().getActivePokemon().getMaxPs(),
                     playerName + " (" + player1Name + ")", playerLevel, Color.GREEN);
-            drawHealthBarWithInfo(g, opponentX, opponentY - 20, opponentPokemonSize, mainGUI.pooBkemon.getOpponentTrainer().getActivePokemon().getMaxPs(), 100,
-                    opponentName + " (" + player2Name + ")", opponentLevel, Color.RED);
+            drawHealthBarWithInfo(g, opponentX, opponentY - 20, opponentPokemonSize, mainGUI.pooBkemon.getOpponentTrainer().getActivePokemon().getCurrentPs(), mainGUI.pooBkemon.getOpponentTrainer().getActivePokemon().getMaxPs(),
+                    opponentName + " (" + player2Name + ")", opponentLevel, Color.GREEN);
         }
         int rawTextBoxHeight = (int) (panelHeight * TEXT_BOX_HEIGHT_RATIO);
         int textBoxHeight = Math.max(rawTextBoxHeight, 60);
@@ -508,7 +508,7 @@ public class FightsPanel extends JPanel {
                 File file = new File(path);
                 if (file.exists()) {
                     playerPokemon = new ImageIcon(file.getAbsolutePath());
-                    System.out.println("Imagen del jugador cargada desde: " + file.getAbsolutePath());
+                    //System.out.println("Imagen del jugador cargada desde: " + file.getAbsolutePath());
                     loaded = true;
                     break;
                 }
@@ -538,7 +538,7 @@ public class FightsPanel extends JPanel {
                 File file = new File(path);
                 if (file.exists()) {
                     opponentPokemon = new ImageIcon(file.getAbsolutePath());
-                    System.out.println("Imagen del oponente cargada desde: " + file.getAbsolutePath());
+                    //System.out.println("Imagen del oponente cargada desde: " + file.getAbsolutePath());
                     loaded = true;
                     break;
                 }
@@ -556,7 +556,7 @@ public class FightsPanel extends JPanel {
     //==========================================================================
     /**
      * Inicia una batalla entre dos jugadores
-     * 
+     *
      * @param player1Name Nombre del jugador 1
      * @param player2Name Nombre del jugador 2
      */
@@ -575,9 +575,9 @@ public class FightsPanel extends JPanel {
     /**
      * Actualiza la información de los Pokémon en la batalla basándose en el estado del dominio
      */
-    private void updateBattlePokemonInfo() {
+    protected void updateBattlePokemonInfo() {
         if (mainGUI == null || mainGUI.pooBkemon == null || !inBattle) return;
-        
+
         try {
             Trainer currentTrainer = mainGUI.pooBkemon.getCurrentTrainer();
             Trainer opponentTrainer = mainGUI.pooBkemon.getOpponentTrainer();
@@ -596,6 +596,7 @@ public class FightsPanel extends JPanel {
             updateMovesPanel(currentPokemon);
             updateItemsPanel(currentTrainer);
             updatePokemonPanel(currentTrainer);
+            repaint();
             checkGameOver();
         } catch (Exception e) {
             System.err.println("Error al actualizar información de batalla: " + e.getMessage());
@@ -621,7 +622,7 @@ public class FightsPanel extends JPanel {
             if (i < movements.length && movements[i] != null) {
                 Movement move = movements[i];
                 JButton moveButton = createOptionButton(move.getName());
-                moveButton.setToolTipText(move.getDescription() + " | Potencia: " + move.getPower() + 
+                moveButton.setToolTipText(move.getDescription() + " | Potencia: " + move.getPower() +
                                           " | PP: " + move.getPP() + "/" + move.getPP() +
                                           " | Tipo: " + move.getType());
                 moveButton.addActionListener(e -> executeMovement(move.getName()));
@@ -635,7 +636,7 @@ public class FightsPanel extends JPanel {
         movesButtonsPanel.revalidate();
         movesButtonsPanel.repaint();
     }
-    
+
     /**
      * Actualiza el panel de items con los disponibles para el entrenador actual
      */
@@ -669,13 +670,12 @@ public class FightsPanel extends JPanel {
         itemsButtonsPanel.revalidate();
         itemsButtonsPanel.repaint();
     }
-    
+
     /**
      * Actualiza el panel de selección de Pokémon
      */
     private void updatePokemonPanel(Trainer trainer) {
         if (trainer == null) return;
-        // Encontrar el panel de Pokémon dentro del scrollPane
         JPanel pokemonListPanel = null;
         for (Component comp : pokemonSelectionPanel.getComponents()) {
             if (comp instanceof JScrollPane) {
@@ -700,13 +700,13 @@ public class FightsPanel extends JPanel {
                 entryPanel.setOpaque(false);
                 entryPanel.setBorder(BorderFactory.createEmptyBorder(3, 0, 3, 0));
                 String statusText = pokemon.getCurrentPs() <= 0 ? " [DEBILITADO]" : "";
-                JLabel pokemonLabel = new JLabel(pokemon.getName() + " - Nivel " + pokemon.getLevel() + 
+                JLabel pokemonLabel = new JLabel(pokemon.getName() + " - Nivel " + pokemon.getLevel() +
                                       " - PS: " + pokemon.getCurrentPs() + "/" + pokemon.getMaxPs() + statusText);
                 pokemonLabel.setForeground(Color.WHITE);
                 JButton selectButton = createOptionButton("Elegir");
                 selectButton.setPreferredSize(new Dimension(100, 30));
                 // Deshabilitar si es el Pokémon activo o está debilitado
-                boolean isActive = activePokemon != null && activePokemon.getName().equals(pokemon.getName());
+                boolean isActive = activePokemon != null && activePokemon.getName().equals(pokemon.getName()) && pokemon.getCurrentPs() > 0;
                 boolean isFainted = pokemon.getCurrentPs() <= 0;
                 selectButton.setEnabled(!isActive && !isFainted);
                 if (isFainted) {
@@ -724,7 +724,7 @@ public class FightsPanel extends JPanel {
         pokemonListPanel.revalidate();
         pokemonListPanel.repaint();
     }
-    
+
     /**
      * Ejecuta un movimiento seleccionado
      */
@@ -740,6 +740,7 @@ public class FightsPanel extends JPanel {
             try {
                 mainGUI.pooBkemon.afterAction();
                 updateTurnInfo();
+                checkGameOver();
             } catch (POOBkemonException e) {
                 showMessage("Error: " + e.getMessage());
             }
@@ -763,6 +764,8 @@ public class FightsPanel extends JPanel {
             try {
                 mainGUI.pooBkemon.afterAction();
                 updateTurnInfo();
+                checkGameOver();
+                startTimer();
             } catch (POOBkemonException e) {
                 showMessage("Error: " + e.getMessage());
             }
@@ -786,6 +789,8 @@ public class FightsPanel extends JPanel {
             try {
                 mainGUI.pooBkemon.afterAction();
                 updateTurnInfo();
+                checkGameOver();
+                startTimer();
             } catch (POOBkemonException e) {
                 showMessage("Error: " + e.getMessage());
             }
@@ -797,7 +802,7 @@ public class FightsPanel extends JPanel {
     /**
      * Actualiza la información del turno actual
      */
-    private void updateTurnInfo() {
+    protected void updateTurnInfo() {
         if (mainGUI == null || mainGUI.pooBkemon == null || !inBattle) return;
         try {
             Trainer currentTrainer = mainGUI.pooBkemon.getCurrentTrainer();
@@ -805,8 +810,9 @@ public class FightsPanel extends JPanel {
             turnLabel.setText("Turno: " + currentTrainer.getNombre());
             // Actualizar información de la batalla
             updateBattlePokemonInfo();
-            // Verificar fin del juego
             checkGameOver();
+            // Verificar fin del juego
+            startTimer();
         } catch (Exception e) {
             System.err.println("Error al actualizar información de turno: " + e.getMessage());
         }
@@ -816,11 +822,11 @@ public class FightsPanel extends JPanel {
      */
     private void checkGameOver() {
         if (mainGUI == null || mainGUI.pooBkemon == null || !inBattle) return;
-        
+
         if (mainGUI.pooBkemon.isGameOver()) {
             String winner = mainGUI.pooBkemon.getWinner();
             if (winner != null) {
-                JOptionPane.showMessageDialog(this, "¡La batalla ha terminado!\nGanador: " + winner, 
+                JOptionPane.showMessageDialog(this, "¡La batalla ha terminado!\nGanador: " + winner,
                                             "Fin de la batalla", JOptionPane.INFORMATION_MESSAGE);
                 endBattle();
                 mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
@@ -833,7 +839,6 @@ public class FightsPanel extends JPanel {
     private void endBattle() {
         inBattle = false;
         stopTimer();
-        // Notificar al dominio
         if (mainGUI != null && mainGUI.pooBkemon != null) {
             mainGUI.pooBkemon.leaveGame();
         }
@@ -858,12 +863,12 @@ public class FightsPanel extends JPanel {
     /**
      * Confirma salir de la batalla
      */
-    private void confirmExit() {
+    protected void confirmExit() {
         int option = JOptionPane.showConfirmDialog(this,
                 "¿Estás seguro de que quieres abandonar la batalla?",
                 "Confirmar",
                 JOptionPane.YES_NO_OPTION);
-                
+
         if (option == JOptionPane.YES_OPTION) {
             endBattle();
             mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
@@ -892,7 +897,7 @@ public class FightsPanel extends JPanel {
             turnTimeRemaining = 20;
             timerLabel.setText(String.valueOf(turnTimeRemaining));
             timerLabel.setForeground(Color.WHITE);
-            turnTimer.start();
+            turnTimer.restart();
             timerRunning = true;
         }
     }
@@ -910,7 +915,7 @@ public class FightsPanel extends JPanel {
      * 
      * @param message El mensaje a mostrar
      */
-    private void showMessage(String message) {
+    protected void showMessage(String message) {
         messageLabel.setText(message);
         // Timer para limpiar el mensaje después de un tiempo
         Timer messageTimer = new Timer(3000, e -> {
@@ -919,6 +924,7 @@ public class FightsPanel extends JPanel {
         messageTimer.setRepeats(false);
         messageTimer.start();
     }
+
 
     /**
      * Carga un juego guardado y muestra el panel de batalla con la información guardada

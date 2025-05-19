@@ -17,7 +17,7 @@ public class DefensiveTrainer extends MachineTrainer { ;
      * rivales o que bajan las estadísticas de ataque y/o ataque especial del jugador rival.
      */
     @Override
-    public Movement decide(Pokemon target){ //FALTA
+    public Movement decide(Pokemon target){
         ArrayList<AttributeMovement> movementsPokemon = inventory.getPokemons().get(activePokemon.getName()).getMovementsGiveDefense();
         System.out.println("ENTRO EN DEFENSIVO");
         Movement bestMovementDefensive = null;
@@ -35,7 +35,11 @@ public class DefensiveTrainer extends MachineTrainer { ;
         }
         else{
             System.out.println("FALLO");
-            doOtherThen(target);
+            try {
+                doOtherThen(target);
+            } catch (POOBkemonException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
             return null;
         }
     }

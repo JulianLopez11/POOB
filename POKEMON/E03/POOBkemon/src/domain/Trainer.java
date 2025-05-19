@@ -67,6 +67,15 @@ public class Trainer implements Serializable {
         }
     }
 
+    public void setPokemonInUse(String pokemonNew) throws POOBkemonException{
+        setPokemonInUse(getPokemonByName(pokemonNew));
+    }
+
+    public Pokemon getPokemonByName(String pokemonName) throws POOBkemonException{
+        return inventory.getPokemonByName(pokemonName);
+    }
+
+
     public void useMovement(String movement,Pokemon target){
         Movement move = activePokemon.getMovement(movement);
         activePokemon.useMovement(move, target);
@@ -100,12 +109,9 @@ public class Trainer implements Serializable {
         return true;
     }
 
-    public void useItem(String item) {
-        for (Item i : inventory.getItems().values()) {
-            if (i.getName().equals(item)) {
-                useItem(activePokemon, i);
-            }
-        }
+    public void useItem(String item) throws POOBkemonException{
+        System.out.println("HOLA LLEGAS ACÁ ? STRING " + item);
+        inventory.useItem(activePokemon, item);
     }
 
     /**

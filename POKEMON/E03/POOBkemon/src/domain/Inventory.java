@@ -50,23 +50,24 @@ public class Inventory implements Serializable {
         items.remove(item.getName());
     }
 
-//    public void useItem(Pokemon pokemon,String item) throws POOBkemonException{
-//        System.out.println("LLEGAS AL INVENTARIO DEL TRAINER?");
-//        System.out.println(pokemon.getName() + " " + item);
-//        useItem(pokemon, getItemByName(item));
-//    }
-//    public Item getItemByName(String name) throws POOBkemonException {
-//        for (Item i : items.values()){
-//            System.out.println(i.getName() + "quien eres?");
-//        }
-//        for (Item i : items.values()){
-//            if (name.equals(i.getName())) return i;
-//        }
-//        throw new POOBkemonException(POOBkemonException.INVALID_ITEM);
-//    }
+    public void useItem(Pokemon pokemon,String item) throws POOBkemonException{
+        System.out.println("LLEGO LA POCION ? :/");
+        System.out.println(pokemon.getName() + " " + item);
+        useItem(pokemon, getItemByName(item));
+    }
+    public Item getItemByName(String name) throws POOBkemonException {
+        for (Item i : items.values()){
+            System.out.println("Hola ?" + "" + i.getName());
+        }
+        for (Item i : items.values()){
+            if (name.equals(i.getName())) return i;
+        }
+        throw new POOBkemonException(POOBkemonException.INVALID_ITEM);
+    }
 
     //-------------------GETTERS-------------------
-    public Item getRandomItem(){
+    public Item getRandomItem() throws POOBkemonException {
+        if (items.isEmpty()) throw new POOBkemonException(POOBkemonException.EMPTY_INVENTORY);
         Random random = new Random();
         int randomIndex = random.nextInt(items.size());
         String itemName = (String) items.keySet().toArray()[randomIndex];
@@ -138,7 +139,7 @@ public class Inventory implements Serializable {
     }
 
     public boolean isDefeated(){
-        return getAlivePokemons().size() > 0;
+        return getAlivePokemons().size() < 0;
     }
 
     //-------------------BOOLEAN-------------------

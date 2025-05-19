@@ -109,7 +109,7 @@ public class Pokemon implements Serializable {
     }
 
     public void addEffect(AttributeEffect effect) throws POOBkemonException {
-        if(attributeEffects.contains(effect)) throw new POOBkemonException(POOBkemonException.INVALID_EFFECT);
+        if(attributeEffects.contains(effect)) affectPokemonStatus();
         attributeEffects.add(effect);
     }
 

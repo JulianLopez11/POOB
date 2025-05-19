@@ -14,12 +14,22 @@ public abstract class MachineTrainer  extends Trainer{
      * Decide que hacer si el pokemon activo no es el mejor para atacar al objetivo
      * @param target Pokemon objetivo
      */
-    public void doOtherThen(Pokemon target){
+    public void doOtherThen(Pokemon target) throws POOBkemonException {
         Random random = new Random();
         int randomIndex = random.nextInt(3);
-        if (randomIndex == 0) activePokemon.useMovement(pokemonMovementDecide(target),target);
-        if (randomIndex == 1) useItem(inventory.getRandomItem());
-        else {changePokemon();}
+
+        if (randomIndex == 0) {
+            activePokemon.useMovement(pokemonMovementDecide(target), target);
+        } else if (randomIndex == 1) {
+            Item item = inventory.getRandomItem();
+            if (item != null) {
+                useItem(item);
+            } else {
+                changePokemon();
+            }
+        } else {
+            changePokemon();
+        }
     }
 
 

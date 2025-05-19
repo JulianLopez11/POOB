@@ -243,10 +243,8 @@ public class POOBkemon implements Serializable{
         Trainer changing = new ChangingTrainer("Changing", new Color(0, 255, 0));
         Trainer expert = new ExpertTrainer("Experto", new Color(255, 255, 0));
 
-        Trainer player1 = new Trainer("Player 1", new Color(150, 255, 0));
-        Trainer player2 = new Trainer("Player 2", new Color(255, 150, 0));
-
         Inventory defensiveInventory = new Inventory();
+        defensive.setInventory(defensiveInventory);
         defensiveInventory.addPokemon(venusour1);
         defensiveInventory.addPokemon(charizard1);
         defensiveInventory.addPokemon(blastoise1);
@@ -259,6 +257,7 @@ public class POOBkemon implements Serializable{
         defensiveInventory.addItem(hyperPotion);
 
         Inventory attackingInventory = new Inventory();
+        attacking.setInventory(attackingInventory);
         attackingInventory.addPokemon(dragonite1);
         attackingInventory.addPokemon(togetic1);
         attackingInventory.addPokemon(donphan1);
@@ -271,6 +270,7 @@ public class POOBkemon implements Serializable{
         attackingInventory.addItem(hyperPotion);
 
         Inventory changingInventory = new Inventory();
+        changing.setInventory(changingInventory);
         changingInventory.addPokemon(gardevoir1);
         changingInventory.addPokemon(metagross1);
         changingInventory.addPokemon(blaziken1);
@@ -283,6 +283,7 @@ public class POOBkemon implements Serializable{
         changingInventory.addItem(hyperPotion);
 
         Inventory expertInventory = new Inventory();
+        expert.setInventory(expertInventory);
         expertInventory.addPokemon(slaking1);
         expertInventory.addPokemon(golduck1);
         expertInventory.addPokemon(venusour1);
@@ -298,14 +299,13 @@ public class POOBkemon implements Serializable{
         addTrainer(attacking);
         addTrainer(changing);
         addTrainer(expert);
-
-        addTrainer(player1);
-        addTrainer(player2);
     }
 
     public void initializateBattle(String player1, String player2){
         Trainer trainer1 = trainers.get(player1);
         Trainer trainer2 = trainers.get(player2);
+        System.out.println("Entrenador 1: " + trainer1.getNombre() + "con" + " " + trainer1.getActivePokemon().getName());
+        System.out.println("Entrenador 2: " + trainer2.getNombre() + "con" + " " + trainer2.getActivePokemon().getName());
         if (trainer1 == null || trainer2 == null) {
             JOptionPane.showMessageDialog(null, "Los trainers no existen");
             return;
@@ -318,11 +318,13 @@ public class POOBkemon implements Serializable{
 
     }
 
-    public void useMovement(String movement){
+    public void useMovement(String movement) throws POOBkemonException{
+        checkBattleState();
         Trainer currentTrainer = turnsTrainers.get(currentTurn);
         Trainer opponentTrainer = turnsTrainers.get((currentTurn + 1) % 2);
         System.out.println("Turno: " + currentTrainer.getNombre());
         currentTrainer.getActivePokemon().affectPokemonStatus();
+        currentTrainer.getActivePokemon().applyStatusEffects();
         currentTrainer.useMovement(movement, opponentTrainer.getActivePokemon());
     }
 
@@ -330,6 +332,7 @@ public class POOBkemon implements Serializable{
         Trainer currentTrainer = turnsTrainers.get(currentTurn);
         Trainer opponentTrainer = turnsTrainers.get((currentTurn + 1) % 2);
         currentTrainer.getActivePokemon().affectPokemonStatus();
+        currentTrainer.getActivePokemon().applyStatusEffects();
         try {
             currentTrainer.changePokemon(pokemonName);
         }catch (POOBkemonException e){
@@ -344,22 +347,25 @@ public class POOBkemon implements Serializable{
         checkBattleState();
     }
 
-    private void checkBattleState() throws POOBkemonException{
+    private void checkBattleState(){
         Trainer trainer1 = turnsTrainers.get(0);
         Trainer trainer2 = turnsTrainers.get(1);
-        if(!trainer1.isDefeated()){
+        if(trainer1.isDefeated()){
             gameOver = true;
             winner = trainer2;
         }
-        else if(!trainer2.isDefeated()){
+        else if(trainer2.isDefeated()){
             gameOver = true;
             winner = trainer1;
         }
         if(trainer1.getActivePokemon() == null){
-            throw new POOBkemonException(POOBkemonException.INVALID_POKEMON);
+            gameOver = true;
+            winner = trainer2;
         }
         if( trainer2.getActivePokemon() == null){
-            throw new POOBkemonException(POOBkemonException.INVALID_POKEMON);
+            gameOver = true;
+            winner = trainer1;
+
         }
     }
 
@@ -415,7 +421,10 @@ public class POOBkemon implements Serializable{
         trainers.put(name, new Trainer(name,color));
     }
 
-
+    public void inicialTrainerPokemon(String trainer, String pokemon) throws POOBkemonException{
+        Trainer trainer1 = trainers.get(trainer);
+        trainer1.setPokemonInUse(pokemon);
+    }
 
     public Trainer getCurrentTrainer(){
         return turnsTrainers.get(currentTurn);
