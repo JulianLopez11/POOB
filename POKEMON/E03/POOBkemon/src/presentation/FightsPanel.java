@@ -731,6 +731,14 @@ public class FightsPanel extends JPanel {
     private void executeMovement(String movementName) {
         stopTimer();
         showMessage(playerName + " usa " + movementName);
+
+        // Debug: Registrar PS antes del ataque
+        Pokemon currentPokemon = mainGUI.pooBkemon.getCurrentTrainer().getActivePokemon();
+        Pokemon opponentPokemon = mainGUI.pooBkemon.getOpponentTrainer().getActivePokemon();
+        System.out.println("ANTES DEL ATAQUE - Actual: " + currentPokemon.getName() +
+                " PS: " + currentPokemon.getCurrentPs() +
+                " | Oponente: " + opponentPokemon.getName() +
+                " PS: " + opponentPokemon.getCurrentPs());
         try {
             // Ejecutar el movimiento en el dominio
             mainGUI.pooBkemon.useMovement(movementName);
