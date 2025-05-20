@@ -62,6 +62,7 @@ public class FightsPanel extends JPanel {
     private JPanel itemsPanel;
     private JPanel pokemonSelectionPanel;
     // Temporizador para turnos
+
     private Timer turnTimer;
     private JLabel timerLabel;
     private int turnTimeRemaining = 20;

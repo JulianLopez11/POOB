@@ -125,19 +125,6 @@ public class PokedexPanel extends JPanel {
         String imagePath = "/resources/pokedex/" + pokemonImages.get(currentIndex) + "Front.png";
         URL imageURL = getClass().getResource(imagePath);
 
-        if (imageURL == null) {
-            System.err.println("Imagen no encontrada: " + imagePath);
-            // Mostrar una imagen de "no disponible" si no se encuentra la imagen
-            URL defaultImageURL = getClass().getResource("/resources/pokedex/NoImageAvailable.png");
-            if (defaultImageURL != null) {
-                pokemonImageLabel.setIcon(new ImageIcon(new ImageIcon(defaultImageURL).getImage()
-                        .getScaledInstance(200, 200, Image.SCALE_SMOOTH)));
-            } else {
-                pokemonImageLabel.setIcon(null);
-            }
-            pokemonImageLabel.setText("Desconocido");
-            return;
-        }
 
         ImageIcon pokemonImage = new ImageIcon(imageURL);
         int panelWidth = getWidth();

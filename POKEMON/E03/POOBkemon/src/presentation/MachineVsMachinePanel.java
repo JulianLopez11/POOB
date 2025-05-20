@@ -46,7 +46,7 @@ public class MachineVsMachinePanel extends JPanel {
      * Carga la imagen de fondo para el panel
      */
     private void loadBackgroundImage() {
-        String imagePath = "resources/escenas/estadio.png";
+        String imagePath = "resources/escenas/seleccionMaquinas.png";
         try {
             File file = new File(imagePath);
             if (file.exists()) {

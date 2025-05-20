@@ -155,12 +155,14 @@ public class TrainersPanel extends JPanel {
             trainerSprites.add("Female_Trainer");
             return;
         }
-        // Load PNG and GIF files
+
+        // MODIFICACIÓN: Cargar SOLO archivos GIF (eliminado PNG)
         File[] spriteFiles = spritesDir.listFiles((dir, name) ->
-                name.toLowerCase().endsWith(".png") || name.toLowerCase().endsWith(".gif"));
+                name.toLowerCase().endsWith(".gif"));
 
         if (spriteFiles != null && spriteFiles.length > 0) {
             for (File file : spriteFiles) {
+                // Extraer el nombre del archivo sin la extensión
                 String spriteName = file.getName().split("\\.")[0];
                 trainerSprites.add(spriteName);
             }
@@ -550,12 +552,20 @@ public class TrainersPanel extends JPanel {
                 trainerImageLabel.setText("No sprites available");
                 return;
             }
+
             String currentSprite = trainerSprites.get(currentTrainerIndex);
             File gifFile = new File("resources/entrenadores/" + currentSprite + ".gif");
+
             if (gifFile.exists() && gifFile.isFile()) {
-                Icon gifIcon = new ImageIcon(gifFile.getAbsolutePath());
+                // Cargar el GIF como un ImageIcon
+                ImageIcon gifIcon = new ImageIcon(gifFile.getAbsolutePath());
                 trainerImageLabel.setIcon(gifIcon);
                 trainerImageLabel.setText("");
+            } else {
+                // Si no se encuentra el archivo, mostrar mensaje
+                trainerImageLabel.setIcon(null);
+                trainerImageLabel.setText("Sprite no encontrado: " + currentSprite);
+                System.out.println("No se encontró el archivo GIF: " + gifFile.getAbsolutePath());
             }
         } catch (Exception e) {
             System.out.println("Error displaying trainer: " + e.getMessage());
