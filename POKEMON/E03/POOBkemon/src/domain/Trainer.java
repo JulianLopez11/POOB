@@ -101,7 +101,7 @@ public class Trainer implements Serializable {
      * @param pokemon   Objetivo del ítem (normalmente un Pokémon)
      * @return true si se usó correctamente, false en caso contrario
      */
-    public boolean useItem(Pokemon pokemon , Item item) {
+    public boolean useItem(Pokemon pokemon , Item item) throws POOBkemonException{
         if(item == null || pokemon == null) {
             return false;
         }

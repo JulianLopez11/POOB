@@ -6,7 +6,7 @@ package src.domain;
  */
 public class Potion extends Item {
     protected final int healAmount;
-    
+
     /**
      * Constructor para crear una poción
      * @param name Nombre de la poción
@@ -17,26 +17,22 @@ public class Potion extends Item {
         super(name, description);
         this.healAmount = healAmount;
     }
-    
+
     /**
      * Método para usar la poción en un Pokémon
      * @param target El Pokémon al que se aplicará la poción
      * @return true si se usó correctamente, false si no
      */
     @Override
-    public boolean use(Object target){
-        if (!(target instanceof Pokemon)) {
-            return false;
-        }
+    public void use(Pokemon target) throws POOBkemonException{
         Pokemon pokemon = (Pokemon) target;
         if (pokemon.isFainted()) {
-            return false;
+            throw new POOBkemonException(POOBkemonException.INVALID_ITEM_TO_USE);
         }
         if (pokemon.getCurrentPs() >= pokemon.getMaxPs()) {
-            return false;
+            throw new POOBkemonException(POOBkemonException.INVALID_ITEM_TO_USE);
         }
         pokemon.heal(healAmount);
-        return true;
     }
     /**
      * Obtiene la cantidad de curación

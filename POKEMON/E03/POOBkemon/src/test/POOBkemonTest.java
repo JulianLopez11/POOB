@@ -29,7 +29,7 @@ public class POOBkemonTest {
     private AttributeEffect Burn;
     private StateMovement stateMovement;;
     private Item potion;
-    
+
     @BeforeEach
     public void setUp() {
         game = new POOBkemon();
@@ -53,7 +53,7 @@ public class POOBkemonTest {
                 20, 100, 100, PokemonType.PSIQUICO, 0);
 
         StatusEffect quemadoEffect = new StatusEffect("Quemado", "El Pokémon está quemado y pierde PS cada turno.", 5, 10);
-         Burn = new AttributeEffect("Quemadura ", "Le inflinge daño al inicio de turno.", 2,
+        Burn = new AttributeEffect("Quemadura ", "Le inflinge daño al inicio de turno.", 2,
                 new HashMap<String, Integer>() {{
                     put("Defense", -10);
                     put("PS", -30);
@@ -74,14 +74,14 @@ public class POOBkemonTest {
         pokemon2 = null;
         potion = null;
     }
-    
+
     @Test
     public void shouldCreateTrainer() {
         assertNotNull(trainer);
         assertEquals("Julian", trainer.getNombre());
         assertTrue(trainer.getInventory().getPokemons().isEmpty());
     }
-    
+
     @Test
     public void shouldAddPokemonToTeam() {
         trainer.addPokemon(pokemon1);
@@ -91,7 +91,7 @@ public class POOBkemonTest {
         assertEquals(2, trainer.getInventory().getPokemons().size());
         assertEquals(pokemon1, trainer.getActivePokemon());
     }
-    
+
     @Test
     public void shouldSwitchActivePokemon() {
         trainer.addPokemon(pokemon1);
@@ -103,7 +103,7 @@ public class POOBkemonTest {
         }
         assertEquals(pokemon2, trainer.getActivePokemon());
     }
-    
+
     @Test
     public void shouldNotAllowSwitchingToFaintedPokemon() {
         trainer.addPokemon(pokemon1);
@@ -116,7 +116,7 @@ public class POOBkemonTest {
         }
         assertEquals(pokemon1, trainer.getActivePokemon());
     }
-    
+
     @Test
     public void shouldDetectDefeatedTrainer() {
         trainer.addPokemon(pokemon1);
@@ -125,7 +125,7 @@ public class POOBkemonTest {
         System.out.println(pokemon1.getCurrentPs());
         assertFalse(trainer.isDefeated());
     }
-    
+
     @Test
     public void shouldAddAndUseItems() {
         trainer.addPokemon(pokemon1);
@@ -133,8 +133,12 @@ public class POOBkemonTest {
 
         int initialHealth = pokemon1.getMaxPs();
         pokemon1.losePS(20);
-        
-        trainer.useItem(pokemon1, potion);
+
+        try {
+            trainer.useItem(pokemon1, potion);
+        }catch (POOBkemonException e){
+            System.out.print(e.getMessage());
+        }
 
         assertTrue(pokemon1.getCurrentPs() > initialHealth - 20);
     }
@@ -151,7 +155,11 @@ public class POOBkemonTest {
         System.out.println(psafter);
         assertTrue(pokemon1.isFainted());
 
-        trainer.useItem(pokemon1, revive);
+        try {
+            trainer.useItem(pokemon1, revive);
+        }catch(POOBkemonException e){
+            System.out.print(e.getMessage());
+        }
         int currentHealth = pokemon1.getCurrentPs();
         System.out.println(currentHealth);
         assertFalse(pokemon1.isFainted());
@@ -159,7 +167,7 @@ public class POOBkemonTest {
 
         assertTrue(pokemon1.getCurrentPs() > 0);
     }
-    
+
     @Test
     public void shouldHaveLimitOnPokemonTeam() {
         for (int i = 0; i < 6; i++) {

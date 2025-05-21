@@ -47,7 +47,7 @@ public abstract class MachineTrainer  extends Trainer{
      * Usa un objeto en el pokemon activo
      * @param item Objeto a usar
      */
-    public void useItem(Item item){
+    public void useItem(Item item) throws POOBkemonException {
         item.use(activePokemon);
     }
 

@@ -40,7 +40,7 @@ public class DefensiveTrainer extends MachineTrainer { ;
             } catch (POOBkemonException e) {
                 System.out.println("Error: " + e.getMessage());
             }
-            return null;
+            return pokemonMovementDecide(target);
         }
     }
 }

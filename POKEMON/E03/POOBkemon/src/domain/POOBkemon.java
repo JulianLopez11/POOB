@@ -187,7 +187,7 @@ public class POOBkemon implements Serializable{
         //Pokemon Con Movimientos Predefinidos para Máquinas
         venusour1.setMovements(new Movement[]{rayoSolar, sleep, terremoto, poison});
         charizard1.setMovements(new Movement[]{lanzallamas, psicoRayo, golpeAereo, burn});
-        blastoise1.setMovements(new Movement[]{hidrobomba, psicoRayo, puñoAgua, regenerate});
+        blastoise1.setMovements(new Movement[]{hidrobomba, lanzallamas, pulsoDragon, puñoLucha});
         raichu1.setMovements(new Movement[]{atizadorX, psicoRayo, electrocuted, golpeCuerpo});
         machamp1.setMovements(new Movement[]{puñoLucha, puñoFantasma, golpeCuerpo, regenerate});
         gengar1.setMovements(new Movement[]{puñoFantasma, psicoRayo, golpeCuerpo, regenerate});
@@ -402,9 +402,6 @@ public class POOBkemon implements Serializable{
         gameOver = true;
         winner = null;
         trainers.clear();
-        pokedex.clear();
-        defaultItemsMap.clear();
-        defaultMovementsMap.clear();
         turnsTrainers.clear();
         currentTurn = 0;
         lastAction = null;

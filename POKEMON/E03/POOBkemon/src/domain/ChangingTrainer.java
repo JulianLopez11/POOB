@@ -30,6 +30,6 @@ public class ChangingTrainer extends MachineTrainer {
                 System.out.println(e.getMessage());
             }
         }
-        return null;
+        return pokemonMovementDecide(target);
     }
 }

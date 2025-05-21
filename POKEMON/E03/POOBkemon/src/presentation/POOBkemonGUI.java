@@ -321,14 +321,6 @@ public class POOBkemonGUI extends JFrame {
 
     /**
      * Ejecuta un movimiento en el sistema de combate
-     * @param movementName Nombre del movimiento a ejecutar
-     * @param isPlayerAttacking True si ataca el jugador 1, false si ataca el jugador 2
-     * @param playerPokemonIndex Índice del Pokémon del jugador 1
-     * @param opponentPokemonIndex Índice del Pokémon del jugador 2
-     * @return Daño causado por el ataque
-     */
-    /**
-     * Ejecuta un movimiento en el sistema de combate
      *
      * @param movementName         Nombre del movimiento a ejecutar
      * @param isPlayerAttacking    True si ataca el jugador 1, false si ataca el jugador 2

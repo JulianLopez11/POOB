@@ -45,7 +45,7 @@ public class Inventory implements Serializable {
      * @param pokemon El objetivo sobre el que usar el ítem
      * @return true si el ítem se usó correctamente
      */
-    public void useItem(Pokemon pokemon, Item item) {
+    public void useItem(Pokemon pokemon, Item item) throws POOBkemonException {
         item.use(pokemon);
         items.remove(item.getName());
     }
