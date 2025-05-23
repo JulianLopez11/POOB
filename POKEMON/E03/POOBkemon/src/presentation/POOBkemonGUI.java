@@ -61,7 +61,7 @@ public class POOBkemonGUI extends JFrame {
     public void prepareElements() {
         setTitle("POOBkemon");
         setSize(800, 600);
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
 
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
