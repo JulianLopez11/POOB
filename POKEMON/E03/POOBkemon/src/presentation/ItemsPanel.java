@@ -172,23 +172,15 @@ public class ItemsPanel extends JPanel {
 
     // Cargar imagen para un ítem
     private ImageIcon loadItemImage(String itemName) {
-        String[] possiblePaths = {
-                "resources/pociones/" + itemName + ".png",
-                "resources/pociones/" + itemName + ".png",
-                "resources/pociones/" + itemName + ".png",
-                "resources/pociones/" + itemName + ".png"
-        };
-
-        for (String path : possiblePaths) {
-            File file = new File(path);
-            if (file.exists()) {
-                try {
-                    ImageIcon originalIcon = new ImageIcon(file.getAbsolutePath());
-                    Image scaledImage = originalIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
-                    return new ImageIcon(scaledImage);
-                } catch (Exception e) {
-                    System.err.println("Error cargando imagen: " + e.getMessage());
-                }
+        String path = "resources/pociones/" + itemName + ".png";
+        File file = new File(path);
+        if (file.exists()) {
+            try {
+                ImageIcon originalIcon = new ImageIcon(file.getAbsolutePath());
+                Image scaledImage = originalIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
+                return new ImageIcon(scaledImage);
+            } catch (Exception e) {
+                System.err.println("Error cargando imagen: " + e.getMessage());
             }
         }
         return createDefaultItemIcon(itemName);
@@ -319,7 +311,6 @@ public class ItemsPanel extends JPanel {
         summary.append("</html>");
         JOptionPane.showMessageDialog(this, summary.toString(), "Selección completada", JOptionPane.INFORMATION_MESSAGE);
         gui.prepareForBattle();
-        gui.cardLayout.show(gui.contentPanel, "BATALLA");
 
     }
     public void resetPanel() {

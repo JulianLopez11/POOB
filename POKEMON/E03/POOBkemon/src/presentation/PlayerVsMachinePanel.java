@@ -356,9 +356,8 @@ public class PlayerVsMachinePanel extends JPanel {
         try {
             mainGUI.player1 = playerName;
             mainGUI.player2 = selectedMachineType;
-            mainGUI.isPvsMMode = true;
-            mainGUI.pokemonSelectionPanel.updateTrainerNames(playerName, selectedMachineType);
-            mainGUI.cardLayout.show(mainGUI.contentPanel, "POKEMON SELECTION");
+            mainGUI.createTrainer(playerName,Color.RED);
+            mainGUI.prepareQuickPvsMBattle(playerName, selectedMachineType);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, 
                 "Error al configurar la batalla: " + e.getMessage(),

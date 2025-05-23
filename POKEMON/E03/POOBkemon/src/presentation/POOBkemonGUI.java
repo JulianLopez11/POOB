@@ -9,7 +9,6 @@ import java.io.File;
 import java.util.*;
 
 public class POOBkemonGUI extends JFrame {
-
     //==========================================================================
     // 1. DECLARACIÓN DE VARIABLES Y CONSTANTES
     //==========================================================================
@@ -392,6 +391,8 @@ public class POOBkemonGUI extends JFrame {
             addItemsToTrainer(pooBkemon.getTrainer(player2).getNombre(), itemsPanel.getOpponentItems());
             if (isPvsMMode) {
                 cardLayout.show(contentPanel, "BATALLA_VS_MAQUINA");
+                System.out.println("PVSM");
+                System.out.print(player2 + "  " + "con" + "  " + pooBkemon.getTrainer(player2).getInventory().getPokemons());
                 fightPanelPvsM.startBattle(player1,player2);
             } else {
                 pooBkemon.initializateBattle(player1, player2);
@@ -524,6 +525,80 @@ public class POOBkemonGUI extends JFrame {
                     "Error", JOptionPane.ERROR_MESSAGE);
             ex.printStackTrace();
         }
+    }
+
+    public void prepareQuickPvsMBattle(String playerName, String machineType) {
+        try {
+            ArrayList<String> selectedPlayerPokemon = getRandomPokemons(5);
+            HashMap<String, ArrayList<String>> playerPokemonsList = getRandomMovementsForPokemons(selectedPlayerPokemon, 4);
+            addPokemonsToTrainer(playerName, playerPokemonsList);
+
+            ArrayList<String> selectedPlayerItems = getRandomItems(3);
+            addItemsToTrainer(playerName, selectedPlayerItems);
+
+            isPvsMMode = true;
+            cardLayout.show(contentPanel, "BATALLA_VS_MAQUINA");
+            fightPanelPvsM.startBattle(playerName, machineType);
+
+            StringBuilder message = new StringBuilder("¡Batalla iniciada!\n\nTus Pokémon:\n");
+            for (String pokemon : selectedPlayerPokemon) {
+                message.append("- ").append(pokemon).append("\n");
+            }
+            message.append("\nTus objetos:\n");
+            for (String item : selectedPlayerItems) {
+                message.append("- ").append(item).append("\n");
+            }
+            SwingUtilities.invokeLater(() -> {
+                JOptionPane.showMessageDialog(this,
+                        message.toString(),
+                        "Selección Aleatoria", JOptionPane.INFORMATION_MESSAGE);
+            });
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this,
+                    "Error al preparar la batalla rápida: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        }
+        fightPanelPvsM.startBattle(playerName, machineType);
+    }
+
+    private ArrayList<String> getRandomPokemons(int count) {
+        ArrayList<String> availablePokemon = new ArrayList<>(getPokemonNames());
+        ArrayList<String> selected = new ArrayList<>();
+        Random random = new Random();
+        for (int i = 0; i < count && !availablePokemon.isEmpty(); i++) {
+            int randomIndex = random.nextInt(availablePokemon.size());
+            selected.add(availablePokemon.get(randomIndex));
+            availablePokemon.remove(randomIndex);
+        }
+        return selected;
+    }
+
+    private HashMap<String, ArrayList<String>> getRandomMovementsForPokemons(ArrayList<String> pokemons, int movesCount) {
+        ArrayList<String> allMovements = getMovementsNames();
+        Random random = new Random();
+        HashMap<String, ArrayList<String>> result = new HashMap<>();
+        for (String pokemon : pokemons) {
+            ArrayList<String> moves = new ArrayList<>();
+            for (int i = 0; i < movesCount; i++) {
+                int randomIndex = random.nextInt(allMovements.size());
+                moves.add(allMovements.get(randomIndex));
+            }
+            result.put(pokemon, moves);
+        }
+        return result;
+    }
+
+    private ArrayList<String> getRandomItems(int count) {
+        ArrayList<String> availableItems = new ArrayList<>(getItemsNames());
+        ArrayList<String> selected = new ArrayList<>();
+        Random random = new Random();
+        for (int i = 0; i < count && !availableItems.isEmpty(); i++) {
+            int randomIndex = random.nextInt(availableItems.size());
+            selected.add(availableItems.get(randomIndex));
+            availableItems.remove(randomIndex);
+        }
+        return selected;
     }
 
     public static void main(String[] args) {

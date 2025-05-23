@@ -26,6 +26,16 @@ public class FightPanelPvsM extends FightsPanel {
         this.gui = gui;
         initializeMachineActionTimer();
     }
+
+    @Override
+    public void startBattle(String player1, String player2) {
+        super.startBattle(player1, player2);
+        // Si es turno de la máquina, iniciar su acción automáticamente
+        if (inBattle && mainGUI.pooBkemon.getCurrentTrainer().getNombre().equals(mainGUI.player2)) {
+            machineActionTimer.setInitialDelay(1500);
+            machineActionTimer.restart();
+        }
+    }
     
     /**
      * Inicializa el timer para las acciones de la máquina
@@ -93,13 +103,11 @@ public class FightPanelPvsM extends FightsPanel {
             showMessage("¡El Pokémon de " + machineTrainer.getNombre() + " ha sido derrotado!");
             ArrayList<String> alivePokemon = new ArrayList<>();
             TreeMap<String, Pokemon> pokemons = machineTrainer.getInventory().getPokemons();
-            
             for (Pokemon pokemon : pokemons.values()) {
                 if (pokemon.getCurrentPs() > 0) {
                     alivePokemon.add(pokemon.getName());
                 }
             }
-            
             if (!alivePokemon.isEmpty()) {
                 int randomIndex = (int) (Math.random() * alivePokemon.size());
                 String nextPokemon = alivePokemon.get(randomIndex);
