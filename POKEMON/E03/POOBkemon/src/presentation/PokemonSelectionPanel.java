@@ -296,9 +296,8 @@ public class PokemonSelectionPanel extends JPanel {
                 return;
             }
         }
-        // Actualizar la interfaz
         for (JPanel pokemonCard : pokemonCards) {
-            pokemonCard.repaint(); // Repintar todas las tarjetas para reflejar la selección
+            pokemonCard.repaint();
         }
 
         updateSelectionCount();
@@ -376,8 +375,6 @@ public class PokemonSelectionPanel extends JPanel {
      */
     private void prepareActions() {
         confirmButton.addActionListener(e -> confirmSelection());
-        // Los otros botones son manejados por POOBkemonGUI
-        // cancelButton y goToMovements no necesitan acción aquí
     }
     /**
      * Fuerza la repintura del panel

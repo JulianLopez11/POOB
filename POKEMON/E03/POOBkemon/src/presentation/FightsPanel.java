@@ -26,18 +26,18 @@ public class FightsPanel extends JPanel {
     private int xSecond;
     private int ySecond;
     // Botones de control
-    private JButton atackButton;
+    private JButton attackButton;
     private JButton bagButton;
     private JButton pokemonButton;
     private JButton runButton;
     private JButton pauseButton;
     private ArrayList<JButton> buttons = new ArrayList<>();
     // Etiquetas informativas
-    private JLabel turnLabel; // Etiqueta para mostrar de quién es el turno
-    private JLabel messageLabel; // Etiqueta para mostrar mensajes durante el combate
+    protected JLabel turnLabel; // Etiqueta para mostrar de quién es el turno
+    protected JLabel messageLabel; // Etiqueta para mostrar mensajes durante el combate
     // Estadísticas de Pokémon en batalla
-    private int playerHealth = 100;
-    private int opponentHealth = 100;
+    private int playerHealth;
+    private int opponentHealth;
     private String playerName = "";
     private String opponentName = "";
     private int playerLevel = 100;
@@ -55,16 +55,15 @@ public class FightsPanel extends JPanel {
     private final double TEXT_BOX_HEIGHT_RATIO = 0.083;
     private final double OPTIONS_BOX_WIDTH_RATIO = 0.5;
     // Sistema de gestión de paneles para acciones
-    private JPanel actionPanel;
-    private CardLayout actionCardLayout;
-    private JPanel mainOptionsPanel;
-    private JPanel movementPanel;
-    private JPanel itemsPanel;
-    private JPanel pokemonSelectionPanel;
+    protected JPanel actionPanel;
+    protected CardLayout actionCardLayout;
+    protected JPanel mainOptionsPanel;
+    protected JPanel movementPanel;
+    protected JPanel itemsPanel;
+    protected JPanel pokemonSelectionPanel;
     // Temporizador para turnos
-
-    private Timer turnTimer;
-    private JLabel timerLabel;
+    protected Timer turnTimer;
+    protected JLabel timerLabel;
     private int turnTimeRemaining = 20;
     private boolean timerRunning = true;
     //==========================================================================
@@ -104,12 +103,11 @@ public class FightsPanel extends JPanel {
      */
     private void initializeComponents() {
         // Inicialización de botones
-        atackButton = createOptionButton("ATACAR");
+        attackButton = createOptionButton("ATACAR");
         bagButton = createOptionButton("MOCHILA");
         pokemonButton = createOptionButton("POKÉMON");
         runButton = createOptionButton("HUIR");
         pauseButton = createOptionButton("PAUSA");
-
         // Crear etiqueta de turno con estilo destacado
         turnLabel = new JLabel("Turno: " + player1Name);
         turnLabel.setFont(new Font("Arial", Font.BOLD, 18));
@@ -131,7 +129,7 @@ public class FightsPanel extends JPanel {
                 BorderFactory.createEmptyBorder(5, 10, 5, 10)));
         messageLabel.setHorizontalAlignment(SwingConstants.CENTER);
         // Agregar botones a la lista para gestión de estilo
-        buttons.add(atackButton);
+        buttons.add(attackButton);
         buttons.add(bagButton);
         buttons.add(pokemonButton);
         buttons.add(runButton);
@@ -149,22 +147,17 @@ public class FightsPanel extends JPanel {
         // Panel principal de opciones (Atacar, Mochila, Pokémon, Huir)
         mainOptionsPanel = new JPanel(new GridLayout(2, 2, 5, 5));
         mainOptionsPanel.setOpaque(false);
-        mainOptionsPanel.add(atackButton);
+        mainOptionsPanel.add(attackButton);
         mainOptionsPanel.add(bagButton);
         mainOptionsPanel.add(pokemonButton);
         mainOptionsPanel.add(runButton);
-        // Panel de movimientos
         movementPanel = createMovementPanel();
-        // Panel de items
         itemsPanel = createItemsPanel();
-        // Panel de selección de Pokémon
         pokemonSelectionPanel = createPokemonSelectionPanel();
-        // Agregar todos los paneles al CardLayout
         actionPanel.add(mainOptionsPanel, "MAIN_OPTIONS");
         actionPanel.add(movementPanel, "MOVEMENTS");
         actionPanel.add(itemsPanel, "ITEMS");
         actionPanel.add(pokemonSelectionPanel, "POKEMON");
-        // Mostrar el panel principal por defecto
         actionCardLayout.show(actionPanel, "MAIN_OPTIONS");
     }
     /**
@@ -272,44 +265,18 @@ public class FightsPanel extends JPanel {
      * Añade componentes al panel
      */
     private void addComponents() {
-        // Verificar que cada componente no sea nulo antes de añadirlo
-        try {
-            if (turnLabel != null) {
-                add(turnLabel);
-            } else {
-                System.err.println("Error: turnLabel es nulo");
-            }
-            if (messageLabel != null) {
-                add(messageLabel);
-            } else {
-                System.err.println("Error: messageLabel es nulo");
-            }
-            if (timerLabel != null) {
-                add(timerLabel);
-            } else {
-                System.err.println("Error: timerLabel es nulo");
-            }
-            if (pauseButton != null) {
-                add(pauseButton);
-            } else {
-                System.err.println("Error: pauseButton es nulo");
-            }
-            if (actionPanel != null) {
-                add(actionPanel);
-            } else {
-                System.err.println("Error: actionPanel es nulo");
-            }
-        } catch (Exception e) {
-            System.err.println("Error al añadir componentes: " + e.getMessage());
-            e.printStackTrace();
-        }
+        add(turnLabel);
+        add(messageLabel);
+        add(timerLabel);
+        add(pauseButton);
+        add(actionPanel);
     }
 
     /**
      * Prepara las acciones de los botones
      */
     private void prepareActions() {
-        atackButton.addActionListener(e -> {
+        attackButton.addActionListener(e -> {
             showMovesPanel();
             startTimer();
         });
@@ -790,11 +757,8 @@ public class FightsPanel extends JPanel {
         stopTimer();
         showMessage("Usas " + itemName);
         try {
-            // Usar item en el dominio
             mainGUI.pooBkemon.useItem(itemName);
-            // Actualizar información de la batalla
             updateBattlePokemonInfo();
-            // cambiar turno
             try {
                 mainGUI.pooBkemon.afterAction();
                 updateTurnInfo();
@@ -817,10 +781,8 @@ public class FightsPanel extends JPanel {
             Trainer currentTrainer = mainGUI.pooBkemon.getCurrentTrainer();
             isPlayer1Turn = currentTrainer.getNombre().equals(player1Name);
             turnLabel.setText("Turno: " + currentTrainer.getNombre());
-            // Actualizar información de la batalla
             updateBattlePokemonInfo();
             checkGameOver();
-            // Verificar fin del juego
             startTimer();
         } catch (Exception e) {
             System.err.println("Error al actualizar información de turno: " + e.getMessage());
@@ -829,9 +791,8 @@ public class FightsPanel extends JPanel {
     /**
      * Verifica si la batalla ha terminado
      */
-    private void checkGameOver() {
+    protected void checkGameOver() {
         if (mainGUI == null || mainGUI.pooBkemon == null || !inBattle) return;
-
         if (mainGUI.pooBkemon.isGameOver()) {
             String winner = mainGUI.pooBkemon.getWinner();
             if (winner != null) {
@@ -845,7 +806,7 @@ public class FightsPanel extends JPanel {
     /**
      * Finaliza la batalla actual
      */
-    private void endBattle() {
+    protected void endBattle() {
         inBattle = false;
         stopTimer();
         if (mainGUI != null && mainGUI.pooBkemon != null) {

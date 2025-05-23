@@ -14,20 +14,19 @@ import javax.imageio.ImageIO;
  * Panel para configurar batallas entre máquinas IA
  */
 public class MachineVsMachinePanel extends JPanel {
-    // Referencias y componentes principales
     private POOBkemonGUI mainGUI;
     private JButton backButton;
     private JButton startBattleButton;
-    // Paneles para la selección de entrenadores
+
     private JPanel trainer1Panel;
     private JPanel trainer2Panel;
-    // Variables de control de selección
+
     private String selectedTrainer1Type = null;
     private String selectedTrainer2Type = null;
-    // Imagen de fondo y elementos visuales
+
     private Image backgroundImage;
     private JPanel hoveredPanel = null;
-    // Tipos de entrenadores disponibles
+
     private final String[] TRAINER_TYPES = {"Experto", "Defensivo", "Ofensivo", "Changing"};
     private final Color SELECTED_COLOR_1 = new Color(30, 144, 255, 180); // Azul para primera máquina
     private final Color SELECTED_COLOR_2 = new Color(220, 20, 60, 180);  // Rojo para segunda máquina
@@ -78,25 +77,16 @@ public class MachineVsMachinePanel extends JPanel {
      */
     private void initializeComponents() {
         setLayout(new BorderLayout());
-        
-        // Panel de título y botón de regreso
         JPanel headerPanel = createHeaderPanel();
         add(headerPanel, BorderLayout.NORTH);
-        
-        // Panel principal con los selectores de entrenador
         JPanel mainPanel = new JPanel(new GridLayout(2, 1, 0, 20));
         mainPanel.setOpaque(false);
         mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
-        
-        // Crear paneles para cada entrenador
         trainer1Panel = createTrainerSelectionPanel("Entrenador Máquina 1", 1);
         trainer2Panel = createTrainerSelectionPanel("Entrenador Máquina 2", 2);
-        
         mainPanel.add(trainer1Panel);
         mainPanel.add(trainer2Panel);
         add(mainPanel, BorderLayout.CENTER);
-        
-        // Panel de control inferior con botón para iniciar batalla
         JPanel controlPanel = createControlPanel();
         add(controlPanel, BorderLayout.SOUTH);
     }
@@ -109,22 +99,16 @@ public class MachineVsMachinePanel extends JPanel {
         JPanel headerPanel = new JPanel(new BorderLayout());
         headerPanel.setOpaque(false);
         headerPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        
-        // Título
         JLabel titleLabel = new JLabel("BATALLA MÁQUINA VS MÁQUINA", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setForeground(Color.WHITE);
         titleLabel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(Color.WHITE, 2),
             BorderFactory.createEmptyBorder(5, 15, 5, 15)));
-        
-        // Botón de regreso
         backButton = createStyledButton("Volver", new Color(178, 34, 34));
         backButton.setPreferredSize(new Dimension(100, 40));
-        
         headerPanel.add(titleLabel, BorderLayout.CENTER);
         headerPanel.add(backButton, BorderLayout.WEST);
-        
         return headerPanel;
     }
     
@@ -140,25 +124,20 @@ public class MachineVsMachinePanel extends JPanel {
         panel.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(Color.WHITE, 2),
             BorderFactory.createEmptyBorder(10, 10, 10, 10)));
-        
         // Título del panel
         JLabel titleLabel = new JLabel(title, SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
         titleLabel.setForeground(Color.WHITE);
-        
         // Panel de tarjetas para tipos de entrenador
         JPanel cardsPanel = new JPanel(new GridLayout(1, TRAINER_TYPES.length, 15, 0));
         cardsPanel.setOpaque(false);
-        
         // Crear tarjetas para cada tipo de entrenador
         for (String trainerType : TRAINER_TYPES) {
             JPanel card = createTrainerTypeCard(trainerType, panelNum);
             cardsPanel.add(card);
         }
-        
         panel.add(titleLabel, BorderLayout.NORTH);
         panel.add(cardsPanel, BorderLayout.CENTER);
-        
         return panel;
     }
     
@@ -220,28 +199,19 @@ public class MachineVsMachinePanel extends JPanel {
      * @return Panel de tarjeta configurado
      */
     private JPanel createTrainerTypeCard(String trainerType, int panelNum) {
-        // Panel con pintura personalizada para mostrar selección
         JPanel card = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                
-                // Determinar si esta tarjeta está seleccionada
                 boolean isSelected = (panelNum == 1) ? 
                     trainerType.equals(selectedTrainer1Type) : 
                     trainerType.equals(selectedTrainer2Type);
-                
-                // Color de borde según el panel al que pertenece
                 Color borderColor = (panelNum == 1) ? SELECTED_COLOR_1 : SELECTED_COLOR_2;
-                
-                // Dibujar borde de selección si está seleccionado
                 if (isSelected) {
                     g.setColor(borderColor);
                     ((Graphics2D)g).setStroke(new BasicStroke(4));
                     g.drawRect(2, 2, getWidth() - 4, getHeight() - 4);
                 }
-                
-                // Efecto hover
                 if (this == hoveredPanel) {
                     g.setColor(HOVER_COLOR);
                     ((Graphics2D)g).setStroke(new BasicStroke(2));
@@ -257,20 +227,17 @@ public class MachineVsMachinePanel extends JPanel {
             BorderFactory.createLineBorder(Color.GRAY, 1),
             BorderFactory.createEmptyBorder(5, 5, 5, 5)
         ));
-        
-        // Cargar imagen del entrenador
         try {
             String imagePath = "resources/entrenadores/" + trainerType.toLowerCase() + ".png";
             File imageFile = new File(imagePath);
             
             if (imageFile.exists()) {
-                // Cargar y escalar la imagen
+
                 ImageIcon trainerIcon = new ImageIcon(imageFile.getAbsolutePath());
                 Image image = trainerIcon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
                 JLabel imageLabel = new JLabel(new ImageIcon(image), SwingConstants.CENTER);
                 card.add(imageLabel, BorderLayout.CENTER);
             } else {
-                // Si no hay imagen, mostrar un círculo de color
                 JPanel colorIcon = createColorIcon(trainerType);
                 card.add(colorIcon, BorderLayout.CENTER);
             }
@@ -278,18 +245,13 @@ public class MachineVsMachinePanel extends JPanel {
             JPanel colorIcon = createColorIcon(trainerType);
             card.add(colorIcon, BorderLayout.CENTER);
         }
-        
-        // Etiqueta con el nombre del tipo de entrenador
         JLabel nameLabel = new JLabel(trainerType, SwingConstants.CENTER);
         nameLabel.setFont(new Font("Arial", Font.BOLD, 12));
         nameLabel.setForeground(Color.WHITE);
         card.add(nameLabel, BorderLayout.SOUTH);
-        
-        // Eventos del mouse para la selección
         card.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                // Actualizar la selección según el panel
                 if (panelNum == 1) {
                     selectedTrainer1Type = trainerType;
                     repaintTrainerPanelCards(trainer1Panel);
@@ -297,8 +259,6 @@ public class MachineVsMachinePanel extends JPanel {
                     selectedTrainer2Type = trainerType;
                     repaintTrainerPanelCards(trainer2Panel);
                 }
-                
-                // Habilitar el botón de inicio si ambos tipos están seleccionados
                 updateStartButtonState();
             }
             
@@ -330,8 +290,6 @@ public class MachineVsMachinePanel extends JPanel {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                
-                // Color según el tipo de entrenador
                 Color typeColor = getColorForTrainerType(trainerType);
                 g.setColor(typeColor);
                 g.fillOval(0, 0, getWidth(), getHeight());
@@ -367,7 +325,6 @@ public class MachineVsMachinePanel extends JPanel {
             if (component instanceof JPanel) {
                 JPanel innerPanel = (JPanel) component;
                 if (innerPanel.getLayout() instanceof GridLayout) {
-                    // Repintar todas las tarjetas
                     for (Component card : innerPanel.getComponents()) {
                         card.repaint();
                     }

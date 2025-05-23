@@ -102,4 +102,8 @@ public class PlayScreenPanel extends JPanel {
         ImageIcon back = new ImageIcon(getClass().getResource("/resources/escenas/"+ "seleccionar"+".GIF"));
         g.drawImage(back.getImage(), 0, 0, getWidth(), getHeight(), this);
     }
+
+    public JButton getPVsMButton() {
+        return PVsMButton;
+    }
 }

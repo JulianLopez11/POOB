@@ -26,6 +26,10 @@ public class POOBkemon implements Serializable{
         defaultGame();
         serializateGame();
     }
+
+    /**
+     * Serializa el juego en un archivo.
+     */
     public void defaultGame() {
         pokedex.clear();
         Pokemon venusour = new Pokemon("Venusour", 100, 364, 289, 328, 291, 328, 284, PokemonType.PLANTA, PokemonType.VENENO, 3);
@@ -301,11 +305,16 @@ public class POOBkemon implements Serializable{
         addTrainer(expert);
     }
 
+    /**
+     * Inicia una batalla entre dos entrenadores.
+     * @param player1
+     * @param player2
+     */
     public void initializateBattle(String player1, String player2){
         Trainer trainer1 = trainers.get(player1);
         Trainer trainer2 = trainers.get(player2);
-        System.out.println("Entrenador 1: " + trainer1.getNombre() + "con" + " " + trainer1.getActivePokemon().getName());
-        System.out.println("Entrenador 2: " + trainer2.getNombre() + "con" + " " + trainer2.getActivePokemon().getName());
+        System.out.println("Entrenador 1:  " + trainer1.getNombre() + "con" + "  " + trainer1.getActivePokemon().getName());
+        System.out.println("Entrenador 2:  " + trainer2.getNombre() + "con" + "  " + trainer2.getActivePokemon().getName());
         if (trainer1 == null || trainer2 == null) {
             JOptionPane.showMessageDialog(null, "Los trainers no existen");
             return;
@@ -318,6 +327,10 @@ public class POOBkemon implements Serializable{
 
     }
 
+    /**
+     * @param movement
+     * @throws POOBkemonException
+     */
     public void useMovement(String movement) throws POOBkemonException{
         checkBattleState();
         Trainer currentTrainer = turnsTrainers.get(currentTurn);
@@ -328,6 +341,10 @@ public class POOBkemon implements Serializable{
         currentTrainer.useMovement(movement, opponentTrainer.getActivePokemon());
     }
 
+    /**
+     * Cambia el pokemon activo del entrenador actual.
+     * @param pokemonName
+     */
     public void changePokemon(String pokemonName){
         Trainer currentTrainer = turnsTrainers.get(currentTurn);
         Trainer opponentTrainer = turnsTrainers.get((currentTurn + 1) % 2);
@@ -340,6 +357,10 @@ public class POOBkemon implements Serializable{
         }
     }
 
+    /**
+     * Verifica el estado de la batalla después de cada acción.
+     * @throws POOBkemonException
+     */
     public void afterAction() throws POOBkemonException{
         Trainer current = turnsTrainers.get(currentTurn);
         Trainer opponent = turnsTrainers.get((currentTurn + 1) % 2);
@@ -347,6 +368,9 @@ public class POOBkemon implements Serializable{
         checkBattleState();
     }
 
+    /**
+     * Verifica el estado de la batalla.
+     */
     private void checkBattleState(){
         Trainer trainer1 = turnsTrainers.get(0);
         Trainer trainer2 = turnsTrainers.get(1);
@@ -369,6 +393,9 @@ public class POOBkemon implements Serializable{
         }
     }
 
+    /**
+     * Verifica si la máquina ha jugado.
+     */
     public void verifyTurnMachine(){
         Trainer current = turnsTrainers.get(currentTurn);
         Trainer opponent = turnsTrainers.get((currentTurn + 1) % 2);
@@ -384,44 +411,73 @@ public class POOBkemon implements Serializable{
         }
     }
 
+    /**
+     * Avanza el turno al siguiente entrenador.
+     */
     private void advanceTurn(){
         currentTurn = (currentTurn + 1) % turnsTrainers.size();
     }
 
+    /**
+     * Reinicia los turnos de la batalla.
+     */
     public void resetTurns(){
         currentTurn = 0;
     }
 
+    /**
+     * Verifica si el juego ha terminado.
+     * @return true si el juego ha terminado, false en caso contrario.
+     */
     public void useItem(String item) throws POOBkemonException{
         System.out.println(getCurrentTrainer().getNombre());
         getCurrentTrainer().useItem(item);
         afterAction();
     }
 
+    /**
+     * Reinicia el juego, eliminando todos los entrenadores y Pokémon.
+     */
     public void leaveGame(){
         gameOver = true;
         winner = null;
-        trainers.clear();
         turnsTrainers.clear();
         currentTurn = 0;
         lastAction = null;
     }
 
+    /*
+     * Agrega un nuevo Pokémon a la Pokédex.
+     * @param pokemon El Pokémon a agregar.
+     */
     public void addNewPokemon(String entrenador, String pokemon,Movement m1,Movement m2, Movement m3, Movement m4){
         Pokemon pokemon1 = pokedex.get(pokemon).copy();
         pokemon1.setMovements(new Movement[]{m1,m2,m3,m4});
         trainers.get(entrenador).addPokemon(pokemon1);
     }
 
+    /**
+     * Agrega un nuevo entrenador al juego.
+     * @param name El nombre del entrenador.
+     * @param color El color del entrenador.
+     * @throws POOBkemonException Si el nombre ya existe o si hay un error al crear el entrenador.
+     */
     public void addNewTrainer(String name, Color color) throws POOBkemonException{
         if (trainers.containsKey(name)) throw new POOBkemonException(POOBkemonException.INVALID_VALUES);
         trainers.put(name, new Trainer(name,color));
     }
 
+    /**
+     * Inicializa el Pokémon de un entrenador.
+     * @param trainer El nombre del entrenador.
+     * @param pokemon El nombre del Pokémon.
+     * @throws POOBkemonException Si el Pokémon no existe o si hay un error al inicializarlo.
+     */
     public void inicialTrainerPokemon(String trainer, String pokemon) throws POOBkemonException{
         Trainer trainer1 = trainers.get(trainer);
         trainer1.setPokemonInUse(pokemon);
     }
+
 
     public Trainer getCurrentTrainer(){
         return turnsTrainers.get(currentTurn);
@@ -431,22 +487,44 @@ public class POOBkemon implements Serializable{
         return turnsTrainers.get((currentTurn + 1) % 2);
     }
 
+    /**
+     * Obtiene un trainer por su nombre.
+     * @param name
+     * @return
+     */
     public Trainer getTrainer(String name) {
         return trainers.get(name);
     }
 
+    /**
+     * añade un Pokémon a la Pokédex.
+     * @param pokemon
+     */
     public void addPokemon(Pokemon pokemon) {
         pokedex.put(pokemon.getName(), pokemon);
     }
 
+    /**
+     * Añade un Entrenador.
+     * @param trainer
+     */
     public void addTrainer(Trainer trainer) {
         trainers.put(trainer.getNombre(), trainer);
     }
 
+    /**
+     * Añade un item.
+     * @param item
+     */
     public void addItem(Item item) {
         defaultItemsMap.put(item.getName(), item);
     }
 
+    /**
+     * Añade un movimiento.
+     * @param movement
+     * @throws POOBkemonException
+     */
     public void addMovement(Movement movement) throws POOBkemonException {
         if (defaultMovementsMap.containsKey(movement.getName())) {
             throw new POOBkemonException(POOBkemonException.INVALID_MOVEMENT);
@@ -454,27 +532,50 @@ public class POOBkemon implements Serializable{
         defaultMovementsMap.put(movement.getName(), movement);
     }
 
-
+    /**
+     * Obtiene la Pokédex.
+     * @return TreeMap<String, Pokemon> con los Pokémon.
+     */
     public TreeMap<String, Pokemon> getPokedex() {
         return pokedex;
     }
 
+    /**
+     * Obtiene el mapa de movimientos por defecto.
+     * @return TreeMap<String, Movement> con los movimientos.
+     */
     public TreeMap<String, Movement> getDefaultMovementsMap() {
         return defaultMovementsMap;
     }
 
+    /**
+     * Obtiene el mapa de objetos por defecto.
+     * @return HashMap<String, Item> con los objetos.
+     */
     public HashMap<String, Item> getDefaultItemsMap() {
         return defaultItemsMap;
     }
 
+    /**
+     * Obtiene el mapa de entrenadores.
+     * @return HashMap<String, Trainer> con los entrenadores.
+     */
     public HashMap<String, Trainer> getTrainers() {
         return trainers;
     }
 
+    /**
+     * Verifica si el juego ha terminado.
+     * @return true si el juego ha terminado, false en caso contrario.
+     */
     public boolean isGameOver() {
         return gameOver;
     }
 
+    /**
+     * Obtiene el ganador del juego.
+     * @return El nombre del ganador o null si no hay ganador.
+     */
     public String getWinner(){
         if (winner != null) {
             return winner.getNombre();

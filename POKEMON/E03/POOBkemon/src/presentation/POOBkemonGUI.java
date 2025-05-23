@@ -24,12 +24,15 @@ public class POOBkemonGUI extends JFrame {
     protected PokedexPanel pokedexPanel;
     protected OptionsPvsPPanel optionsPvsPPanel;
     protected FightsPanel fightsPanel;
-    protected FightPanelMvM fightPanelMvM; // Nuevo panel para batallas automáticas
+    protected FightPanelMvM fightPanelMvM;
+    protected FightPanelPvsM fightPanelPvsM;
+    protected SurvivalPanel survivalPanel;
     protected PokemonSelectionPanel pokemonSelectionPanel;
     protected TrainersPanel trainersPanel;
     protected MovementsSelectionPanel movementsPanel;
     protected ItemsPanel itemsPanel;
     protected MachineVsMachinePanel machineVsMachinePanel;
+    protected PlayerVsMachinePanel playerVsMachinePanel;
     private JMenuItem loadGameItem;
     private JMenuItem saveGameItem;
     private JMenuItem exitItem;
@@ -42,6 +45,10 @@ public class POOBkemonGUI extends JFrame {
     protected POOBkemon pooBkemon;
     protected String player1;
     protected String player2;
+
+    // Flag para controlar el modo de juego
+    protected boolean isPvsMMode = false;
+
     //==========================================================================
     // 2. CONSTRUCTOR E INICIALIZACIÓN
     //==========================================================================
@@ -77,14 +84,25 @@ public class POOBkemonGUI extends JFrame {
         fightsPanel = new FightsPanel(this);
         fightsPanel.setLayout(null);
         contentPanel.add(fightsPanel, "BATALLA");
-        
+
         // Nuevo panel para batallas automáticas
         fightPanelMvM = new FightPanelMvM(this);
         fightPanelMvM.setLayout(null);
         contentPanel.add(fightPanelMvM, "BATALLA_AUTOMATICA");
 
+        fightPanelPvsM = new FightPanelPvsM(this);
+        fightPanelPvsM.setLayout(null);
+        contentPanel.add(fightPanelPvsM, "BATALLA_PVS_M");
+
+        // Añadido: Panel para batallas de jugador vs máquina
+        fightPanelPvsM = new FightPanelPvsM(this);
+        contentPanel.add(fightPanelPvsM, "BATALLA_VS_MAQUINA");
+
         trainersPanel = new TrainersPanel();
         contentPanel.add(trainersPanel, "ENTRENADORES");
+
+        survivalPanel = new SurvivalPanel(this);
+        contentPanel.add(survivalPanel, "SURVIVAL");
 
         pokemonSelectionPanel = new PokemonSelectionPanel(this);
         contentPanel.add(pokemonSelectionPanel, "POKEMON SELECTION");
@@ -107,6 +125,8 @@ public class POOBkemonGUI extends JFrame {
         machineVsMachinePanel = new MachineVsMachinePanel(this);
         contentPanel.add(machineVsMachinePanel, "MACHINE_VS_MACHINE");
 
+        playerVsMachinePanel = new PlayerVsMachinePanel(this);
+        contentPanel.add(playerVsMachinePanel, "PLAYER_VS_MACHINE");
 
         ArrayList<String> pokedexImages = new ArrayList<>(pooBkemon.getPokedex().keySet());
         pokedexPanel = new PokedexPanel(pokedexImages);
@@ -131,14 +151,12 @@ public class POOBkemonGUI extends JFrame {
         setJMenuBar(menuBar);
     }
 
-
-
     //==========================================================================
     // 3. CONFIGURACIÓN DE ACCIONES Y EVENTOS
     //==========================================================================
     public void prepareActionsMenu(){
         loadGameItem.addActionListener(e -> {fightsPanel.loadGame();
-        cardLayout.show(contentPanel, "BATALLA");});
+            cardLayout.show(contentPanel, "BATALLA");});
         saveGameItem.addActionListener(e -> optionSave());
         exitItem.addActionListener(e -> exit());
     }
@@ -155,24 +173,44 @@ public class POOBkemonGUI extends JFrame {
         homePanel.getPlayButton().addActionListener(e -> cardLayout.show(contentPanel, "JUGAR"));
         playPanel.getBackButton().addActionListener(e -> cardLayout.show(contentPanel, "INICIO"));
         playPanel.getPokedexButton().addActionListener(e -> cardLayout.show(contentPanel, "POKEDEX"));
-        playPanel.getPVsPButton().addActionListener(e -> cardLayout.show(contentPanel, "OPCIONES"));
+
+        // Acciones para diferentes modos de juego
+        playPanel.getPVsPButton().addActionListener(e -> {
+            isPvsMMode = false;
+            cardLayout.show(contentPanel, "OPCIONES");
+        });
         playPanel.getMVsMButton().addActionListener(e -> cardLayout.show(contentPanel, "MACHINE_VS_MACHINE"));
+
+        // Modificado: El botón PVsMButton inicia el modo de jugador vs máquina
+        playPanel.getPVsMButton().addActionListener(e -> {
+            cardLayout.show(contentPanel, "PLAYER_VS_MACHINE");
+        });
+
         pokedexPanel.getBackButton().addActionListener(e -> cardLayout.show(contentPanel, "JUGAR"));
+
         // Acciones de opciones de juego
         optionsPvsPPanel.getBackButton().addActionListener(e -> cardLayout.show(contentPanel, "JUGAR"));
-        optionsPvsPPanel.getSurvivalMode().addActionListener(e -> cardLayout.show(contentPanel, "BATALLA"));
-        optionsPvsPPanel.getNormalMode().addActionListener(e -> cardLayout.show(contentPanel, "ENTRENADORES"));
+        optionsPvsPPanel.getSurvivalMode().addActionListener(e -> {survivalPanel.reset();
+            cardLayout.show(contentPanel, "SURVIVAL");});
+        optionsPvsPPanel.getNormalMode().addActionListener(e -> {
+            isPvsMMode = false;
+            cardLayout.show(contentPanel, "ENTRENADORES");
+        });
+
         // Acciones de selección de entrenadores
         trainersPanel.getBackButton().addActionListener(e -> backButtonAction());
         trainersPanel.getConfirmButton().addActionListener(e -> confirmTrainers());
+
         // Acciones de selección de Pokémon
         pokemonSelectionPanel.getCancelButton().addActionListener(e -> backToOptions());
         pokemonSelectionPanel.getGoToMovementsButton().addActionListener(e -> gotToMovements());
+
         // Acciones de selección de movimientos
         movementsPanel.getSelectItemsButton().addActionListener(e -> {
             itemsPanel.initialize(this);
             cardLayout.show(contentPanel, "ITEMS");
         });
+
         // Acciones de selección de ítems
         itemsPanel.getCancelButton().addActionListener(e -> {
             itemsPanel.handleCancel();
@@ -184,9 +222,9 @@ public class POOBkemonGUI extends JFrame {
             itemsPanel.confirmSelection();
             prepareForBattle();
         });
+
         machineVsMachinePanel.getBackButton().addActionListener(e -> cardLayout.show(contentPanel, "JUGAR"));
         machineVsMachinePanel.getStartBattleButton().addActionListener(e -> startMachineBattle());
-
     }
 
     public void createTrainer(String trainerEscogido ,Color color){
@@ -228,16 +266,8 @@ public class POOBkemonGUI extends JFrame {
         }
     }
 
-    public void addNewPokemonToTrainer(String trainerEscogido, HashMap<String, ArrayList<String>> pokemonWithMovements) {
-        try {
-            addPokemonsToTrainer(trainerEscogido, pokemonWithMovements);
-            System.out.println("Pokémon añadidos exitosamente al entrenador " + trainerEscogido);
-        } catch (POOBkemonException e) {
-            JOptionPane.showMessageDialog(this,
-                    "Error al añadir Pokémon: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
-        }
-    }
+
+
     public void gotToMovements(){
         ArrayList<String> playerPokemonList = pokemonSelectionPanel.getPlayerPokemons();
         ArrayList<String> opponentPokemonList = pokemonSelectionPanel.getOpponentPokemons();
@@ -253,6 +283,7 @@ public class POOBkemonGUI extends JFrame {
         movementsPanel.initialize(this, playerPokemonList, opponentPokemonList);
         cardLayout.show(contentPanel, "MOVIMIENTOS");
     }
+
     public void backToOptions(){
         int response = JOptionPane.showConfirmDialog(this,
                 "¿Estás seguro de que deseas cancelar la selección?",
@@ -261,36 +292,58 @@ public class POOBkemonGUI extends JFrame {
         if (response == JOptionPane.YES_OPTION) {
             pokemonSelectionPanel.resetSelectionPanel();
             trainersPanel.resetSelectionPanel();
+            isPvsMMode = false; // Resetear el modo al cancelar
             cardLayout.show(contentPanel, "OPCIONES");
         }
     }
+
     public void confirmTrainers(){
         if (trainersPanel.isSelectionComplete()) {
             player1 = trainersPanel.getPlayer1Name();
-            player2 = trainersPanel.getPlayer2Name();
+
+            // Modificado: En modo PvsM, el jugador 2 es la CPU
+            if (isPvsMMode) {
+                player2 = "CPU";
+            } else {
+                player2 = trainersPanel.getPlayer2Name();
+            }
+
             createTrainer(player1, Color.RED);
             createTrainer(player2, Color.BLUE);
-            JOptionPane.showMessageDialog(this,
-                    "¡Entrenadores registrados con éxito!\n\n" +
-                            "Jugador 1: " + player1 + "\n" +
-                            "Jugador 2: " + player2 + "\n\n" +
-                            "¡Comienza tu aventura Pokémon! Elige tus Pokémon.",
-                    "Entrenadores registrados", JOptionPane.INFORMATION_MESSAGE);
+
+            // Mensaje personalizado según el modo
+            String message;
+            if (isPvsMMode) {
+                message = "¡Entrenador registrado con éxito!\n\n" +
+                        "Jugador: " + player1 + "\n" +
+                        "Oponente: CPU\n\n" +
+                        "¡Comienza tu aventura Pokémon! Elige tus Pokémon.";
+            } else {
+                message = "¡Entrenadores registrados con éxito!\n\n" +
+                        "Jugador 1: " + player1 + "\n" +
+                        "Jugador 2: " + player2 + "\n\n" +
+                        "¡Comienza tu aventura Pokémon! Elige tus Pokémon.";
+            }
+
+            JOptionPane.showMessageDialog(this, message, "Entrenadores registrados", JOptionPane.INFORMATION_MESSAGE);
 
             pokemonSelectionPanel.updateTrainerNames(player1, player2);
             cardLayout.show(contentPanel, "POKEMON SELECTION");
             pokemonSelectionPanel.forceRepaint();
         }
     }
+
     public void backButtonAction(){
         int response = JOptionPane.showConfirmDialog(this,
                 "¿Estás seguro de que deseas volver?",
                 "Confirmar Volver", JOptionPane.YES_NO_OPTION);
         if (response == JOptionPane.YES_OPTION) {
             trainersPanel.resetSelectionPanel();
+            isPvsMMode = false; // Resetear el modo al volver
             cardLayout.show(contentPanel, "OPCIONES");
         }
     }
+
     public void closeWindow() {
         int option = JOptionPane.showConfirmDialog(
                 this,
@@ -319,16 +372,6 @@ public class POOBkemonGUI extends JFrame {
         }
     }
 
-    /**
-     * Ejecuta un movimiento en el sistema de combate
-     *
-     * @param movementName         Nombre del movimiento a ejecutar
-     * @param isPlayerAttacking    True si ataca el jugador 1, false si ataca el jugador 2
-     * @param playerPokemonIndex   Índice del Pokémon del jugador 1
-     * @param opponentPokemonIndex Índice del Pokémon del jugador 2
-     * @return Daño causado por el ataque
-     */
-
     //==========================================================================
     // 6. GESTIÓN DE POKÉMON Y EQUIPOS
     //==========================================================================
@@ -351,16 +394,20 @@ public class POOBkemonGUI extends JFrame {
         }
 
         try {
-            Trainer trainer1 = pooBkemon.getTrainer(player1);
-            Trainer trainer2 = pooBkemon.getTrainer(player2);
+            addPokemonsToTrainer(pooBkemon.getTrainer(player1).getNombre(), playerPokemonsList);
+            addPokemonsToTrainer(pooBkemon.getTrainer(player2).getNombre(), opponentPokemonsList);
 
-            addNewPokemonToTrainer(trainer1.getNombre(), playerPokemonsList);
-            addNewPokemonToTrainer(trainer2.getNombre(), opponentPokemonsList);
-
-            addItemsToTrainer(trainer1.getNombre(), itemsPanel.getPlayerItems());
-            addItemsToTrainer(trainer2.getNombre(), itemsPanel.getOpponentItems());
-            cardLayout.show(contentPanel, "BATALLA");
-            fightsPanel.startBattle(player1, player2);
+            addItemsToTrainer(pooBkemon.getTrainer(player1).getNombre(), itemsPanel.getPlayerItems());
+            addItemsToTrainer(pooBkemon.getTrainer(player2).getNombre(), itemsPanel.getOpponentItems());
+            if (isPvsMMode) {
+                cardLayout.show(contentPanel, "BATALLA_VS_MAQUINA");
+                fightPanelPvsM.startBattle(player1,player2);
+            } else {
+                pooBkemon.initializateBattle(player1, player2);
+                cardLayout.show(contentPanel, "BATALLA");
+                fightsPanel.startBattle(player1, player2);
+            }
+            isPvsMMode = false;
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this,
@@ -429,7 +476,7 @@ public class POOBkemonGUI extends JFrame {
             }
         }
         if (defaultMoves == null || defaultMoves.isEmpty()) {
-                System.out.println("No hay movimientos disponibles");
+            System.out.println("No hay movimientos disponibles");
         }
         return movements;
     }
@@ -473,21 +520,21 @@ public class POOBkemonGUI extends JFrame {
         try {
             String trainer1Name = machineVsMachinePanel.getSelectedTrainer1Type();
             String trainer2Name = machineVsMachinePanel.getSelectedTrainer2Type();
-            
+
             if (trainer1Name != null && trainer2Name != null) {
                 player1 = trainer1Name;
                 player2 = trainer2Name;
-                
+
                 // Cambiar a la pantalla de batalla automática
                 cardLayout.show(contentPanel, "BATALLA_AUTOMATICA");
-                
+
                 // Iniciar la batalla en el panel de batalla automática
                 fightPanelMvM.startBattle(trainer1Name, trainer2Name);
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this,
-                "Error al iniciar la batalla: " + ex.getMessage(),
-                "Error", JOptionPane.ERROR_MESSAGE);
+                    "Error al iniciar la batalla: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
             ex.printStackTrace();
         }
     }
@@ -497,5 +544,4 @@ public class POOBkemonGUI extends JFrame {
         pooBkemonGUI.setLocationRelativeTo(null);
         pooBkemonGUI.setVisible(true);
     }
-
 }

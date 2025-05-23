@@ -21,12 +21,11 @@ public class TrainersPanel extends JPanel {
     //==========================================================================
     // 1. DECLARACIÓN DE VARIABLES Y CONSTANTES
     //==========================================================================
-    // Main components
     private JLabel titleLabel;
     private JPanel contentPanel;
     private JPanel controlPanel;
     private Image backgroundImage;
-    // Trainer selection components
+
     private JPanel trainerCardPanel;
     private JPanel trainerInfoPanel;
     private JButton prevTrainerButton;
@@ -35,13 +34,13 @@ public class TrainersPanel extends JPanel {
     private JTextField trainerNameField;
     private JRadioButton maleRadioButton;
     private JRadioButton femaleRadioButton;
-    // Region selection
+
     private JComboBox<String> regionComboBox;
     private String[] regionOptions = {"Kanto", "Johto", "Hoenn", "Sinnoh", "Unova", "Kalos", "Alola", "Galar", "Paldea"};
-    // Button components
+
     private JButton confirmButton;
     private JButton backButton;
-    // Two-player support
+
     public boolean isSelectingPlayer1 = true;
     private String player1Name = "";
     private boolean player1IsMale = true;
@@ -51,7 +50,7 @@ public class TrainersPanel extends JPanel {
     private boolean player2IsMale = true;
     private String player2Region = "Hoenn";
     private int player2SpriteIndex = 0;
-    // Current selection variables
+
     private List<String> trainerSprites;
     private int currentTrainerIndex = 0;
     private boolean isMaleSelected = true;
@@ -99,7 +98,6 @@ public class TrainersPanel extends JPanel {
                 System.out.println("Failed to load background from: " + path);
             }
         }
-        // If no image was found, create a default one
         createDefaultBackgroundImage();
     }
     /**
@@ -110,16 +108,15 @@ public class TrainersPanel extends JPanel {
         int height = 600;
         backgroundImage = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
         Graphics2D g2d = (Graphics2D) backgroundImage.getGraphics();
-        // Gradient background
         GradientPaint gradient = new GradientPaint(0, 0, new Color(34, 139, 34),
                 width, height, new Color(0, 100, 0));
         g2d.setPaint(gradient);
         g2d.fillRect(0, 0, width, height);
-        // Grid pattern
+
         g2d.setColor(new Color(255, 255, 255, 30));
         for (int i = 0; i < width; i += 40) g2d.drawLine(i, 0, i, height);
         for (int i = 0; i < height; i += 40) g2d.drawLine(0, i, width, i);
-        // Pokéball decorations
+
         for (int i = 0; i < 10; i++) {
             int x = (int)(Math.random() * width);
             int y = (int)(Math.random() * height);
@@ -156,13 +153,11 @@ public class TrainersPanel extends JPanel {
             return;
         }
 
-        // MODIFICACIÓN: Cargar SOLO archivos GIF (eliminado PNG)
         File[] spriteFiles = spritesDir.listFiles((dir, name) ->
                 name.toLowerCase().endsWith(".gif"));
 
         if (spriteFiles != null && spriteFiles.length > 0) {
             for (File file : spriteFiles) {
-                // Extraer el nombre del archivo sin la extensión
                 String spriteName = file.getName().split("\\.")[0];
                 trainerSprites.add(spriteName);
             }
@@ -180,7 +175,7 @@ public class TrainersPanel extends JPanel {
      */
     private void prepareElements() {
         setLayout(new BorderLayout());
-        // Title panel
+
         JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         titlePanel.setOpaque(false);
         titlePanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
@@ -188,18 +183,18 @@ public class TrainersPanel extends JPanel {
         titleLabel.setFont(new Font("Arial", Font.BOLD, 28));
         titleLabel.setForeground(Color.WHITE);
         titlePanel.add(titleLabel);
-        // Main content panel
+
         contentPanel = new JPanel(new BorderLayout(20, 20));
         contentPanel.setOpaque(false);
         contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
-        // Trainer card panel (left)
+
         trainerCardPanel = createStyledPanel();
         trainerCardPanel.setLayout(new BorderLayout());
         trainerCardPanel.setBorder(BorderFactory.createCompoundBorder(
                 new LineBorder(EMERALD_DARK_GREEN, 3, true),
                 BorderFactory.createEmptyBorder(15, 15, 15, 15)
         ));
-        // Trainer image panel
+
         JPanel trainerImagePanel = new JPanel(new BorderLayout(15, 0));
         trainerImagePanel.setOpaque(false);
         prevTrainerButton = createStyledButton("<", EMERALD_DARK_GREEN);
@@ -216,19 +211,19 @@ public class TrainersPanel extends JPanel {
         trainerImagePanel.add(trainerImageLabel, BorderLayout.CENTER);
         trainerImagePanel.add(nextTrainerButton, BorderLayout.EAST);
         trainerCardPanel.add(trainerImagePanel, BorderLayout.CENTER);
-        // Trainer info panel (right)
+
         trainerInfoPanel = createStyledPanel();
         trainerInfoPanel.setLayout(new BoxLayout(trainerInfoPanel, BoxLayout.Y_AXIS));
         trainerInfoPanel.setBorder(BorderFactory.createCompoundBorder(
                 new LineBorder(EMERALD_DARK_GREEN, 3, true),
                 BorderFactory.createEmptyBorder(20, 20, 20, 20)
         ));
-        // Player indicator
+
         JLabel playerLabel = new JLabel("JUGADOR 1");
         playerLabel.setFont(new Font("Arial", Font.BOLD, 18));
         playerLabel.setForeground(new Color(0, 100, 200)); // Blue for player 1
         playerLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        // Trainer name field
+
         JLabel nameLabel = new JLabel("NOMBRE:");
         nameLabel.setFont(new Font("Arial", Font.BOLD, 16));
         nameLabel.setForeground(EMERALD_TEXT);
@@ -237,7 +232,7 @@ public class TrainersPanel extends JPanel {
         trainerNameField.setFont(new Font("Arial", Font.PLAIN, 16));
         trainerNameField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         trainerNameField.setAlignmentX(Component.LEFT_ALIGNMENT);
-        // Gender selection
+
         JLabel genderLabel = new JLabel("GÉNERO:");
         genderLabel.setFont(new Font("Arial", Font.BOLD, 16));
         genderLabel.setForeground(EMERALD_TEXT);
@@ -259,7 +254,7 @@ public class TrainersPanel extends JPanel {
         genderPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         genderPanel.add(maleRadioButton);
         genderPanel.add(femaleRadioButton);
-        // Region selection
+
         JLabel regionLabel = new JLabel("REGIÓN:");
         regionLabel.setFont(new Font("Arial", Font.BOLD, 16));
         regionLabel.setForeground(EMERALD_TEXT);
@@ -268,8 +263,8 @@ public class TrainersPanel extends JPanel {
         regionComboBox.setFont(new Font("Arial", Font.PLAIN, 16));
         regionComboBox.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         regionComboBox.setAlignmentX(Component.LEFT_ALIGNMENT);
-        regionComboBox.setSelectedIndex(2); // Default to Hoenn
-        // Custom renderer for regions
+        regionComboBox.setSelectedIndex(2);
+
         regionComboBox.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected, boolean cellHasFocus) {
@@ -287,7 +282,6 @@ public class TrainersPanel extends JPanel {
                 return c;
             }
         });
-        // Add components to info panel
         trainerInfoPanel.add(playerLabel);
         trainerInfoPanel.add(Box.createVerticalStrut(15));
         trainerInfoPanel.add(nameLabel);
@@ -302,7 +296,6 @@ public class TrainersPanel extends JPanel {
         trainerInfoPanel.add(Box.createVerticalStrut(5));
         trainerInfoPanel.add(regionComboBox);
         trainerInfoPanel.add(Box.createVerticalStrut(20));
-        // Create split pane
         JSplitPane splitPane = new JSplitPane(
                 JSplitPane.HORIZONTAL_SPLIT,
                 trainerCardPanel,
@@ -311,7 +304,6 @@ public class TrainersPanel extends JPanel {
         splitPane.setDividerLocation(250);
         splitPane.setEnabled(false);
         contentPanel.add(splitPane, BorderLayout.CENTER);
-        // CoNtrol panel
         controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 10));
         controlPanel.setOpaque(false);
         controlPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 20, 0));
@@ -323,11 +315,9 @@ public class TrainersPanel extends JPanel {
         backButton.setFont(new Font("Arial", Font.BOLD, 16));
         controlPanel.add(confirmButton);
         controlPanel.add(backButton);
-        // Assemble main layout
         add(titlePanel, BorderLayout.NORTH);
         add(contentPanel, BorderLayout.CENTER);
         add(controlPanel, BorderLayout.SOUTH);
-        // Update the trainer display
         updateTrainerDisplay();
     }
     //==========================================================================
@@ -364,7 +354,6 @@ public class TrainersPanel extends JPanel {
                 g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 int width = getWidth();
                 int height = getHeight();
-                // Gradient background
                 if (isEnabled()) {
                     GradientPaint gradient = new GradientPaint(
                             0, 0, baseColor.brighter(),
@@ -374,11 +363,11 @@ public class TrainersPanel extends JPanel {
                     g2d.setColor(Color.GRAY);
                 }
                 g2d.fillRoundRect(0, 0, width, height, 15, 15);
-                // Border
+
                 g2d.setColor(isEnabled() ? baseColor.darker() : Color.DARK_GRAY);
                 g2d.setStroke(new BasicStroke(2));
                 g2d.drawRoundRect(0, 0, width-1, height-1, 15, 15);
-                // Text
+
                 FontMetrics fm = g2d.getFontMetrics();
                 Rectangle textRect = fm.getStringBounds(getText(), g2d).getBounds();
                 int textX = (width - textRect.width) / 2;
@@ -392,7 +381,6 @@ public class TrainersPanel extends JPanel {
         button.setContentAreaFilled(false);
         button.setBorderPainted(false);
         button.setFocusPainted(false);
-        // Add hover effect
         button.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
@@ -451,15 +439,12 @@ public class TrainersPanel extends JPanel {
             return;
         }
         if (isSelectingPlayer1) {
-            // Switch to player 2 selection (Player 1 is valid)
             player1Name = trainerNameField.getText().trim();
             player1IsMale = isMaleSelected;
             player1Region = (String) regionComboBox.getSelectedItem();
             player1SpriteIndex = currentTrainerIndex;
-            // Switch to Player 2 selection
             switchToPlayer2();
         } else {
-            // Save player 2 data (final validation)
             player2Name = trainerNameField.getText().trim();
             player2IsMale = isMaleSelected;
             player2Region = (String) regionComboBox.getSelectedItem();
@@ -470,15 +455,12 @@ public class TrainersPanel extends JPanel {
      * Switch from player 1 to player 2
      */
     private void switchToPlayer2() {
-        // Save player 1 data
         player1Name = trainerNameField.getText().trim();
         player1IsMale = isMaleSelected;
         player1Region = (String) regionComboBox.getSelectedItem();
         player1SpriteIndex = currentTrainerIndex;
-        // Update UI for player 2
         isSelectingPlayer1 = false;
         titleLabel.setText("ELIGE ENTRENADOR - JUGADOR 2");
-        // Update player label
         for (Component c : trainerInfoPanel.getComponents()) {
             if (c instanceof JLabel && "JUGADOR 1".equals(((JLabel)c).getText())) {
                 ((JLabel)c).setText("JUGADOR 2");
@@ -486,7 +468,6 @@ public class TrainersPanel extends JPanel {
                 break;
             }
         }
-        // Reset fields for new input
         trainerNameField.setText("");
         maleRadioButton.setSelected(true);
         isMaleSelected = true;
@@ -506,7 +487,6 @@ public class TrainersPanel extends JPanel {
      * Resets the panel to initial state
      */
     public void resetSelectionPanel() {
-        // Reset trainer data
         player1Name = "";
         player2Name = "";
         player1IsMale = true;
@@ -515,7 +495,6 @@ public class TrainersPanel extends JPanel {
         player2Region = "Hoenn";
         player1SpriteIndex = 0;
         player2SpriteIndex = 0;
-        // Reset UI to player 1
         isSelectingPlayer1 = true;
         titleLabel.setText("ELIGE ENTRENADOR - JUGADOR 1");
         trainerNameField.setText("");
