@@ -1,6 +1,6 @@
-package src.presentation;
+package presentation;
 
-import src.domain.*;
+import domain.*;
 
 import javax.swing.*;
 import javax.swing.border.*;
@@ -45,7 +45,7 @@ public class MachineVsMachinePanel extends JPanel {
      * Carga la imagen de fondo para el panel
      */
     private void loadBackgroundImage() {
-        String imagePath = "resources/escenas/seleccionMaquinas.png";
+        String imagePath = "src/resources/escenas/seleccionMaquinas.png";
         try {
             File file = new File(imagePath);
             if (file.exists()) {
@@ -228,7 +228,7 @@ public class MachineVsMachinePanel extends JPanel {
             BorderFactory.createEmptyBorder(5, 5, 5, 5)
         ));
         try {
-            String imagePath = "resources/entrenadores/" + trainerType.toLowerCase() + ".png";
+            String imagePath = "src/resources/entrenadores/" + trainerType.toLowerCase() + ".png";
             File imageFile = new File(imagePath);
             
             if (imageFile.exists()) {

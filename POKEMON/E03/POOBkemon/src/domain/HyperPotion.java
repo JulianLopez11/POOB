@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 import java.io.*;
 /**
  * Clase que representa una hiperpoción en el juego

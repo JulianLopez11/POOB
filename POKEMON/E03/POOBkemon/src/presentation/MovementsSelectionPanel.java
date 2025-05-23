@@ -1,4 +1,4 @@
-package src.presentation;
+package presentation;
 
 import javax.swing.*;
 import java.awt.*;
@@ -43,9 +43,9 @@ public class MovementsSelectionPanel extends JPanel {
     private void loadBackgroundImage() {
         try {
             String[] possiblePaths = {
-                "resources/escenas/fondo_movimientos.png",
-                "resources/escenas/gimnasio.png",
-                "resources/escenas/seleccionPersonajes.png"
+                "src/resources/escenas/fondo_movimientos.png",
+                "src/resources/escenas/gimnasio.png",
+                "src/resources/escenas/seleccionPersonajes.png"
             };
             
             for (String path : possiblePaths) {
@@ -332,10 +332,10 @@ public class MovementsSelectionPanel extends JPanel {
 
     private void loadPokemonImage(String pokemonName, JLabel label) {
         String[] paths = {
-            "resources/ataques/" + pokemonName + ".gif",
-            "resources/ataques/" + pokemonName + ".png",
-            "resources/pokemon/" + pokemonName + ".gif",
-            "resources/pokemon/" + pokemonName + ".png"
+            "src/resources/ataques/" + pokemonName + ".gif",
+            "src/resources/ataques/" + pokemonName + ".png",
+            "src/resources/pokemon/" + pokemonName + ".gif",
+            "src/resources/pokemon/" + pokemonName + ".png"
         };
         
         for (String path : paths) {

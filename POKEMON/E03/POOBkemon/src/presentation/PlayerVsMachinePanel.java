@@ -1,6 +1,6 @@
-package src.presentation;
+package presentation;
 
-import src.domain.*;
+import domain.*;
 
 import javax.swing.*;
 import java.awt.*;
@@ -53,7 +53,7 @@ public class PlayerVsMachinePanel extends JPanel {
      */
     private void loadBackgroundImage() {
         try {
-            File file = new File("resources/escenas/seleccionMaquinas.png");
+            File file = new File("src/resources/escenas/seleccionMaquinas.png");
             if (file.exists()) {
                 backgroundImage = new ImageIcon(file.getAbsolutePath()).getImage();
             } else {
@@ -186,7 +186,7 @@ public class PlayerVsMachinePanel extends JPanel {
         card.setOpaque(false);
         card.setBorder(BorderFactory.createLineBorder(Color.GRAY, 1));
         try {
-            String imagePath = "resources/entrenadores/" + machineType.toLowerCase() + ".png";
+            String imagePath = "src/resources/entrenadores/" + machineType.toLowerCase() + ".png";
             File imageFile = new File(imagePath);
             if (imageFile.exists()) {
                 ImageIcon trainerIcon = new ImageIcon(imageFile.getAbsolutePath());

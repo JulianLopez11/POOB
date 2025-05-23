@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 import java.util.Random;
 public class Special extends Movement {
     public Special(String newName, String newDescription, int newPP, int newPower, int newPrecision, PokemonType newType, int newPriority) {

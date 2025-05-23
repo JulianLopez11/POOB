@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 
 /**
  * Clase que representa un Revive en el juego

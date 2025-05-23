@@ -1,4 +1,4 @@
-package src.presentation;
+package presentation;
 
 import javax.swing.*;
 import java.awt.*;
@@ -172,7 +172,7 @@ public class ItemsPanel extends JPanel {
 
     // Cargar imagen para un ítem
     private ImageIcon loadItemImage(String itemName) {
-        String path = "resources/pociones/" + itemName + ".png";
+        String path = "src/resources/pociones/" + itemName + ".png";
         File file = new File(path);
         if (file.exists()) {
             try {

@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 public class POOBkemonException extends Exception {
     public static final String INVALID_MOVEMENT = "Invalid Movement" ;
     public static final String INVALID_POKEMON = "Invalid Pokemon" ;

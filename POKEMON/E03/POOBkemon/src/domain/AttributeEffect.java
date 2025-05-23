@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 import java.util.*;
 public class AttributeEffect extends Effect {
     protected HashMap<String, Integer> stateTo = new HashMap<>();

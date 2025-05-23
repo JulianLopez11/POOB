@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 import java.util.Random;
 public class Physical extends Movement{
     public Physical(String newName, String newDescription, int newPP, int newPower, int newPrecision, PokemonType newType, int newPriority){

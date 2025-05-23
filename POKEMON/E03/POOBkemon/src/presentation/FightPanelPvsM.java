@@ -1,6 +1,6 @@
-package src.presentation;
+package presentation;
 
-import src.domain.*;
+import domain.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;

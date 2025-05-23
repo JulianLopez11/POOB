@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 
 /**
  * Clase abstracta que representa una poción en el juego

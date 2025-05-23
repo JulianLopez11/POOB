@@ -1,7 +1,5 @@
-package src.test;
-
-import src.domain.*;
-
+package test;
+import domain.*;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.HashMap;

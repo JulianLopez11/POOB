@@ -1,4 +1,4 @@
-package src.presentation;
+package presentation;
 
 import javax.swing.*;
 import javax.swing.border.*;
@@ -82,10 +82,10 @@ public class TrainersPanel extends JPanel {
      */
     private void loadBackgroundImage() {
         String[] possiblePaths = {
-                "resources/escenas/seleccionPersonajes.png",
-                "./resources/escenas/seleccionPersonajes.png",
-                "resources/escenas/trainer_bg.png",
-                "./resources/escenas/trainer_bg.png"
+                "src/resources/escenas/seleccionPersonajes.png",
+                "src/resources/escenas/seleccionPersonajes.png",
+                "src/resources/escenas/trainer_bg.png",
+                "src/resources/escenas/trainer_bg.png"
         };
         for (String path : possiblePaths) {
             try {
@@ -136,7 +136,7 @@ public class TrainersPanel extends JPanel {
     private void loadTrainerSprites() {
         trainerSprites = new ArrayList<>();
         String[] possiblePaths = {
-                "resources/entrenadores",
+                "src/resources/entrenadores",
         };
         File spritesDir = null;
         for (String path : possiblePaths) {
@@ -533,7 +533,7 @@ public class TrainersPanel extends JPanel {
             }
 
             String currentSprite = trainerSprites.get(currentTrainerIndex);
-            File gifFile = new File("resources/entrenadores/" + currentSprite + ".gif");
+            File gifFile = new File("src/resources/entrenadores/" + currentSprite + ".gif");
 
             if (gifFile.exists() && gifFile.isFile()) {
                 // Cargar el GIF como un ImageIcon

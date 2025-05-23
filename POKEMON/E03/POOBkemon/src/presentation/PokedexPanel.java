@@ -1,4 +1,4 @@
-package src.presentation;
+package presentation;
 
 import javax.swing.*;
 import java.awt.*;

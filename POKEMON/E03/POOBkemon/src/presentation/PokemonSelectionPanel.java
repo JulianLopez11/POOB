@@ -1,4 +1,4 @@
-package src.presentation;
+package presentation;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -59,7 +59,7 @@ public class PokemonSelectionPanel extends JPanel {
     //==========================================================================
 
     private void loadBackgroundImage() {
-        String imagePath = "resources/escenas/gimnasio.png";
+        String imagePath = "src/resources/escenas/gimnasio.png";
         try {
             File file = new File(imagePath);
             if (file.exists()) {
@@ -83,7 +83,7 @@ public class PokemonSelectionPanel extends JPanel {
     }
     private void loadPokemonCards() {
         try {
-            File resourcesDir = new File("resources/ataques");
+            File resourcesDir = new File("src/resources/ataques");
             if (!resourcesDir.exists() || !resourcesDir.isDirectory()) {
                 JLabel errorLabel = new JLabel("No se encontró el directorio de recursos", SwingConstants.CENTER);
                 errorLabel.setForeground(Color.WHITE);

@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 
 /**
  * Clase que gestiona la efectividad de los ataques entre diferentes tipos de Pokémon

@@ -1,4 +1,4 @@
-package src.domain;
+package domain;
 
 import java.io.Serializable;
 

@@ -1,5 +1,5 @@
-package src.presentation;
-import src.domain.*;
+package presentation;
+import domain.*;
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
@@ -466,9 +466,9 @@ public class FightsPanel extends JPanel {
     private void loadPlayerPokemonImage(String pokemonName) {
         try {
             String[] possiblePaths = {
-                "resources/pokedex/" + pokemonName + "Back.png",
-                "resources/battle/back/" + pokemonName + ".PNG",
-                "resources/pokemon/" + pokemonName + "Back.png"
+                "src/resources/pokedex/" + pokemonName + "Back.png",
+                "src/resources/battle/back/" + pokemonName + ".PNG",
+                "src/resources/pokemon/" + pokemonName + "Back.png"
             };
             boolean loaded = false;
             for (String path : possiblePaths) {
@@ -496,9 +496,9 @@ public class FightsPanel extends JPanel {
     private void loadOpponentPokemonImage(String pokemonName) {
         try {
             String[] possiblePaths = {
-                "resources/pokedex/" + pokemonName + "Front.png",
-                "resources/battle/frente/" + pokemonName + ".PNG",
-                "resources/pokemon/" + pokemonName + "Front.png"
+                "src/resources/pokedex/" + pokemonName + "Front.png",
+                "src/resources/battle/frente/" + pokemonName + ".PNG",
+                "src/resources/pokemon/" + pokemonName + "Front.png"
             };
             boolean loaded = false;
             for (String path : possiblePaths) {
