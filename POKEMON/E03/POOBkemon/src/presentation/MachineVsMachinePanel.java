@@ -28,9 +28,9 @@ public class MachineVsMachinePanel extends JPanel {
     private JPanel hoveredPanel = null;
 
     private final String[] TRAINER_TYPES = {"Experto", "Defensivo", "Ofensivo", "Changing"};
-    private final Color SELECTED_COLOR_1 = new Color(30, 144, 255, 180); // Azul para primera máquina
-    private final Color SELECTED_COLOR_2 = new Color(220, 20, 60, 180);  // Rojo para segunda máquina
-    private final Color HOVER_COLOR = new Color(255, 215, 0, 180);       // Dorado para hover
+    private final Color SELECTED_COLOR_1 = new Color(30, 144, 255, 180);
+    private final Color SELECTED_COLOR_2 = new Color(220, 20, 60, 180);
+    private final Color HOVER_COLOR = new Color(255, 215, 0, 180);
     
     /**
      * Constructor del panel Machine vs Machine

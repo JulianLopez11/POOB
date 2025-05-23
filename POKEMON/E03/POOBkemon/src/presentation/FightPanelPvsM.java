@@ -144,7 +144,6 @@ public class FightPanelPvsM extends FightsPanel {
     protected void updateTurnInfo() {
         super.updateTurnInfo();
         if (inBattle && mainGUI.pooBkemon.getCurrentTrainer().getNombre().equals(mainGUI.player2)) {
-
             machineActionTimer.setInitialDelay(1500);
             machineActionTimer.restart();
         }

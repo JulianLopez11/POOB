@@ -254,7 +254,6 @@ public class SurvivalPanel extends JPanel {
             mainGUI.player1 = player1Name;
             mainGUI.player2 = player2Name;
             mainGUI.isPvsMMode = false;
-            mainGUI.pooBkemon.initializateBattle(player1Name, player2Name);
             javax.swing.Timer timer = new javax.swing.Timer(1000, evt -> {
                 try {
                     mainGUI.cardLayout.show(mainGUI.contentPanel, "BATALLA");

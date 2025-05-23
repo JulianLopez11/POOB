@@ -39,9 +39,8 @@ public class FightPanelMvM extends FightsPanel {
         controlPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 15, 5));
         pauseResumeButton = createOptionButton("Pausar");
         pauseResumeButton.addActionListener(e -> togglePause());
-        // Control deslizante para la velocidad
         speedSlider = new JSlider(JSlider.HORIZONTAL, 500, 3000, AUTO_PLAY_DELAY);
-        speedSlider.setInverted(true); // Valores más bajos = más rápido
+        speedSlider.setInverted(true);
         speedSlider.setMajorTickSpacing(500);
         speedSlider.setMinorTickSpacing(250);
         speedSlider.setPaintTicks(true);
@@ -92,8 +91,6 @@ public class FightPanelMvM extends FightsPanel {
     @Override
     protected void repositionButtons() {
         super.repositionButtons();
-
-        // Posicionar el panel de control en la parte inferior
         if (controlPanel != null) {
             int panelWidth = getWidth();
             int panelHeight = getHeight();
@@ -329,20 +326,6 @@ public class FightPanelMvM extends FightsPanel {
                 resultTimer.setRepeats(false);
                 resultTimer.start();
             }
-        }
-    }
-
-    /**
-     * Finaliza la batalla actual
-     */
-    protected void endBattle() {
-        inBattle = false;
-        battlePaused = false;
-        if (autoPlayTimer != null && autoPlayTimer.isRunning()) {
-            autoPlayTimer.stop();
-        }
-        if (mainGUI != null && mainGUI.pooBkemon != null) {
-            mainGUI.pooBkemon.leaveGame();
         }
     }
 

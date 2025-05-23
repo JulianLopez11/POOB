@@ -22,7 +22,6 @@ public class HomeScreenPanel extends JPanel {
         buttons.add(playButton);
         buttons.add(exitButton);
 
-        // Panel para centrar los botones y colocarlos en línea
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
         buttonPanel.add(playButton);
         buttonPanel.add(exitButton);

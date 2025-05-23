@@ -13,8 +13,6 @@ public class POOBkemonGUI extends JFrame {
     //==========================================================================
     // 1. DECLARACIÓN DE VARIABLES Y CONSTANTES
     //==========================================================================
-
-    // Interfaz principal
     public JPanel contentPanel;
     public CardLayout cardLayout;
 
@@ -46,7 +44,6 @@ public class POOBkemonGUI extends JFrame {
     protected String player1;
     protected String player2;
 
-    // Flag para controlar el modo de juego
     protected boolean isPvsMMode = false;
 
     //==========================================================================
@@ -85,7 +82,6 @@ public class POOBkemonGUI extends JFrame {
         fightsPanel.setLayout(null);
         contentPanel.add(fightsPanel, "BATALLA");
 
-        // Nuevo panel para batallas automáticas
         fightPanelMvM = new FightPanelMvM(this);
         fightPanelMvM.setLayout(null);
         contentPanel.add(fightPanelMvM, "BATALLA_AUTOMATICA");
@@ -94,7 +90,6 @@ public class POOBkemonGUI extends JFrame {
         fightPanelPvsM.setLayout(null);
         contentPanel.add(fightPanelPvsM, "BATALLA_PVS_M");
 
-        // Añadido: Panel para batallas de jugador vs máquina
         fightPanelPvsM = new FightPanelPvsM(this);
         contentPanel.add(fightPanelPvsM, "BATALLA_VS_MAQUINA");
 
@@ -181,7 +176,6 @@ public class POOBkemonGUI extends JFrame {
         });
         playPanel.getMVsMButton().addActionListener(e -> cardLayout.show(contentPanel, "MACHINE_VS_MACHINE"));
 
-        // Modificado: El botón PVsMButton inicia el modo de jugador vs máquina
         playPanel.getPVsMButton().addActionListener(e -> {
             cardLayout.show(contentPanel, "PLAYER_VS_MACHINE");
         });
@@ -292,7 +286,7 @@ public class POOBkemonGUI extends JFrame {
         if (response == JOptionPane.YES_OPTION) {
             pokemonSelectionPanel.resetSelectionPanel();
             trainersPanel.resetSelectionPanel();
-            isPvsMMode = false; // Resetear el modo al cancelar
+            isPvsMMode = false;
             cardLayout.show(contentPanel, "OPCIONES");
         }
     }
@@ -301,7 +295,6 @@ public class POOBkemonGUI extends JFrame {
         if (trainersPanel.isSelectionComplete()) {
             player1 = trainersPanel.getPlayer1Name();
 
-            // Modificado: En modo PvsM, el jugador 2 es la CPU
             if (isPvsMMode) {
                 player2 = "CPU";
             } else {
@@ -310,8 +303,6 @@ public class POOBkemonGUI extends JFrame {
 
             createTrainer(player1, Color.RED);
             createTrainer(player2, Color.BLUE);
-
-            // Mensaje personalizado según el modo
             String message;
             if (isPvsMMode) {
                 message = "¡Entrenador registrado con éxito!\n\n" +
@@ -524,11 +515,7 @@ public class POOBkemonGUI extends JFrame {
             if (trainer1Name != null && trainer2Name != null) {
                 player1 = trainer1Name;
                 player2 = trainer2Name;
-
-                // Cambiar a la pantalla de batalla automática
                 cardLayout.show(contentPanel, "BATALLA_AUTOMATICA");
-
-                // Iniciar la batalla en el panel de batalla automática
                 fightPanelMvM.startBattle(trainer1Name, trainer2Name);
             }
         } catch (Exception ex) {

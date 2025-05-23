@@ -12,12 +12,11 @@ public class FightsPanel extends JPanel {
     //==========================================================================
     // 1. DECLARACIÓN DE VARIABLES
     //==========================================================================
-    // Referencia a la interfaz principal
     protected POOBkemonGUI mainGUI;
-    // Estado de la batalla
+
     protected boolean inBattle = false;
-    private boolean isPlayer1Turn = true; // true = turno del jugador 1, false = turno del jugador 2
-    // Elementos gráficos de batalla
+    private boolean isPlayer1Turn = true;
+
     private ImageIcon background;
     private ImageIcon playerPokemon;
     private ImageIcon opponentPokemon;
@@ -25,16 +24,16 @@ public class FightsPanel extends JPanel {
     private int yFirst;
     private int xSecond;
     private int ySecond;
-    // Botones de control
+
     private JButton attackButton;
     private JButton bagButton;
     private JButton pokemonButton;
     private JButton runButton;
     private JButton pauseButton;
     private ArrayList<JButton> buttons = new ArrayList<>();
-    // Etiquetas informativas
-    protected JLabel turnLabel; // Etiqueta para mostrar de quién es el turno
-    protected JLabel messageLabel; // Etiqueta para mostrar mensajes durante el combate
+
+    protected JLabel turnLabel;
+    protected JLabel messageLabel;
     // Estadísticas de Pokémon en batalla
     private int playerHealth;
     private int opponentHealth;
@@ -45,7 +44,7 @@ public class FightsPanel extends JPanel {
     // Nombres de jugadores
     private String player1Name ;
     private String player2Name ;
-    // Constantes para posicionamiento de elementos
+
     private final double PLAYER_X_RATIO = 0.167;
     private final double PLAYER_Y_RATIO = 0.6;
     private final double PLAYER_SIZE_RATIO = 0.2;
@@ -54,7 +53,7 @@ public class FightsPanel extends JPanel {
     private final double OPPONENT_SIZE_RATIO = 0.25;
     private final double TEXT_BOX_HEIGHT_RATIO = 0.083;
     private final double OPTIONS_BOX_WIDTH_RATIO = 0.5;
-    // Sistema de gestión de paneles para acciones
+
     protected JPanel actionPanel;
     protected CardLayout actionCardLayout;
     protected JPanel mainOptionsPanel;
@@ -128,7 +127,7 @@ public class FightsPanel extends JPanel {
                 BorderFactory.createLineBorder(Color.WHITE, 2),
                 BorderFactory.createEmptyBorder(5, 10, 5, 10)));
         messageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        // Agregar botones a la lista para gestión de estilo
+
         buttons.add(attackButton);
         buttons.add(bagButton);
         buttons.add(pokemonButton);
@@ -252,7 +251,7 @@ public class FightsPanel extends JPanel {
             if (turnTimeRemaining <= 0) {
                 stopTimer();
                 try {
-                    mainGUI.pooBkemon.afterAction(); // Avanzar turno automáticamente
+                    mainGUI.pooBkemon.afterAction();
                     updateTurnInfo();
                 } catch (POOBkemonException ex) {
                     showMessage("Error: " + ex.getMessage());
@@ -812,6 +811,15 @@ public class FightsPanel extends JPanel {
         if (mainGUI != null && mainGUI.pooBkemon != null) {
             mainGUI.pooBkemon.leaveGame();
         }
+        try {
+            mainGUI.pooBkemon = new POOBkemon();
+            mainGUI.pooBkemon.deserializateGame();
+            mainGUI.player1 = null;
+            mainGUI.player2 = null;
+        } catch (Exception e) {
+            System.err.println("Error al resetear el juego: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
     /**
      * Pausa la batalla
@@ -887,7 +895,6 @@ public class FightsPanel extends JPanel {
      */
     protected void showMessage(String message) {
         messageLabel.setText(message);
-        // Timer para limpiar el mensaje después de un tiempo
         Timer messageTimer = new Timer(3000, e -> {
             messageLabel.setText("");
         });
