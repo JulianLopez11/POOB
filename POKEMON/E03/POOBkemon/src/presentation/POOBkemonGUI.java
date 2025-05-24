@@ -30,6 +30,7 @@ public class POOBkemonGUI extends JFrame {
     protected ItemsPanel itemsPanel;
     protected MachineVsMachinePanel machineVsMachinePanel;
     protected PlayerVsMachinePanel playerVsMachinePanel;
+    private static final String APP_ICON = "src/resources/escenas/windowPokebola.png";
     private JMenuItem loadGameItem;
     private JMenuItem saveGameItem;
     private JMenuItem exitItem;
@@ -128,6 +129,7 @@ public class POOBkemonGUI extends JFrame {
 
         itemsPanel = new ItemsPanel(this);
         contentPanel.add(itemsPanel, "ITEMS");
+        setIconImage(new ImageIcon(APP_ICON).getImage());
     }
 
     private void prepareElementsMenu() {

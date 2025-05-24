@@ -17,8 +17,8 @@ public class HomeScreenPanel extends JPanel {
 
     private void prepareElements() {
         setLayout(new BorderLayout());
-        playButton = new JButton("Jugar");
-        exitButton = new JButton("Salir");
+        playButton = new JButton("START");
+        exitButton = new JButton("EXIT");
         buttons.add(playButton);
         buttons.add(exitButton);
 
