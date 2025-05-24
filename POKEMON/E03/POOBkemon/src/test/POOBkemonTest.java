@@ -27,7 +27,7 @@ public class POOBkemonTest {
     private AttributeEffect Burn;
     private StateMovement stateMovement;;
     private Item potion;
-
+    //prueba
     @BeforeEach
     public void setUp() {
         game = new POOBkemon();
