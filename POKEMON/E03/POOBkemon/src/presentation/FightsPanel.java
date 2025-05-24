@@ -812,6 +812,8 @@ public class FightsPanel extends JPanel {
                 JOptionPane.showMessageDialog(this, "¡La batalla ha terminado!\nGanador: " + winner,
                         "Fin de la batalla", JOptionPane.INFORMATION_MESSAGE);
                 endBattle();
+                mainGUI.pooBkemon = new POOBkemon();
+                mainGUI.pooBkemon.deserializateGame();
                 mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
             }
         }
@@ -856,13 +858,8 @@ public class FightsPanel extends JPanel {
                 JOptionPane.YES_NO_OPTION);
 
         if (option == JOptionPane.YES_OPTION) {
-            // Finalizar la batalla actual
             endBattle();
-
-            // Reiniciar todos los paneles de batalla
             resetAllPanels();
-
-            // Volver al menú principal
             mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
         }
     }
@@ -870,7 +867,6 @@ public class FightsPanel extends JPanel {
      * Reinicia todos los paneles relacionados con la batalla
      */
     private void resetAllPanels() {
-        // Reiniciar este panel
         inBattle = false;
         isPlayer1Turn = true;
         playerName = "";
@@ -881,17 +877,11 @@ public class FightsPanel extends JPanel {
         opponentHealth = 0;
         playerPokemon = null;
         opponentPokemon = null;
-
-        // Reiniciar UI
         messageLabel.setText("");
         turnLabel.setText("Turno: ");
         timerLabel.setText("20");
         turnTimeRemaining = 20;
-
-        // Resetear paneles de acción
         actionCardLayout.show(actionPanel, "MAIN_OPTIONS");
-
-        // Si hay otros paneles de batalla en la GUI principal, también reiniciarlos
         if (mainGUI.fightsPanel != null && mainGUI.fightsPanel != this) {
             mainGUI.fightsPanel.resetPanel();
         }
@@ -903,13 +893,9 @@ public class FightsPanel extends JPanel {
         if (mainGUI.fightPanelMvM != null) {
             mainGUI.fightPanelMvM.resetPanel();
         }
-
-        // También reiniciar el panel de supervivencia si existe
         if (mainGUI.survivalPanel != null) {
             mainGUI.survivalPanel.reset();
         }
-
-        // Asegurarse de que el juego se reinicie completamente
         try {
             mainGUI.pooBkemon = new POOBkemon();
             mainGUI.pooBkemon.deserializateGame();

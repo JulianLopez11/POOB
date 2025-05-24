@@ -307,7 +307,7 @@ public class FightPanelMvM extends FightsPanel {
     /**
      * Verifica si la batalla ha terminado y muestra el resultado
      */
-    protected void checkGameOver() {
+    protected void checkGameOver()  {
         if (mainGUI == null || mainGUI.pooBkemon == null || !inBattle) return;
         if (mainGUI.pooBkemon.isGameOver()) {
             if (autoPlayTimer != null && autoPlayTimer.isRunning()) {
@@ -321,6 +321,8 @@ public class FightPanelMvM extends FightsPanel {
                             "¡La batalla ha terminado!\n\nGanador: " + winner,
                             "Fin de la batalla", JOptionPane.INFORMATION_MESSAGE);
                     endBattle();
+                    mainGUI.pooBkemon = new POOBkemon();
+                    mainGUI.pooBkemon.deserializateGame();
                     mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
                 });
                 resultTimer.setRepeats(false);
