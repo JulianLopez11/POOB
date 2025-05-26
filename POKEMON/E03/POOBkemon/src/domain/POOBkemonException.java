@@ -15,6 +15,7 @@ public class POOBkemonException extends Exception {
     public static final String EMPTY_INVENTORY = "Empty Inventory" ;
     public static final String EFFECT_DURATION_OVER = "Effect Duration Over" ;
     public static final String INVALID_ITEM_TO_USE = "Invalid Item to use" ;
+    public static final String NO_EFFECT_APPLIED = "No effect applied" ;
     public POOBkemonException(String message) {
         super(message);
     }

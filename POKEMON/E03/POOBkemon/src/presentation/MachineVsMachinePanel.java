@@ -340,6 +340,14 @@ public class MachineVsMachinePanel extends JPanel {
     private void updateStartButtonState() {
         startBattleButton.setEnabled(selectedTrainer1Type != null && selectedTrainer2Type != null);
     }
+
+    public void resetMachineVsMachinePanel() {
+        selectedTrainer1Type = null;
+        selectedTrainer2Type = null;
+        startBattleButton.setEnabled(false);
+        repaintTrainerPanelCards(trainer1Panel);
+        repaintTrainerPanelCards(trainer2Panel);
+    }
     
     /**
      * Configura los listeners de eventos para los componentes

@@ -34,6 +34,7 @@ public class POOBkemonGUI extends JFrame {
     private JMenuItem loadGameItem;
     private JMenuItem saveGameItem;
     private JMenuItem exitItem;
+    protected boolean battleStarted = false;
 
     // Paneles de acciones de batalla
     private JPanel movesPanel;
@@ -372,8 +373,8 @@ public class POOBkemonGUI extends JFrame {
      * Prepara la batalla con los entrenadores y Pokémon seleccionados
      */
     public void prepareForBattle() {
-        HashMap<String,ArrayList<String>> playerPokemonsList = movementsPanel.getPlayerSelectedMovements();
-        HashMap<String,ArrayList<String>> opponentPokemonsList = movementsPanel.getOpponentSelectedMovements();
+        HashMap<String, ArrayList<String>> playerPokemonsList = movementsPanel.getPlayerSelectedMovements();
+        HashMap<String, ArrayList<String>> opponentPokemonsList = movementsPanel.getOpponentSelectedMovements();
         System.out.println(playerPokemonsList);
         System.out.println(opponentPokemonsList);
         if (playerPokemonsList.isEmpty() || opponentPokemonsList.isEmpty()) {
@@ -391,23 +392,39 @@ public class POOBkemonGUI extends JFrame {
 
             addItemsToTrainer(pooBkemon.getTrainer(player1).getNombre(), itemsPanel.getPlayerItems());
             addItemsToTrainer(pooBkemon.getTrainer(player2).getNombre(), itemsPanel.getOpponentItems());
+
             if (isPvsMMode) {
                 cardLayout.show(contentPanel, "BATALLA_VS_MAQUINA");
                 System.out.println("PVSM");
                 System.out.print(player2 + "  " + "con" + "  " + pooBkemon.getTrainer(player2).getInventory().getPokemons());
-                fightPanelPvsM.startBattle(player1,player2);
+                fightPanelPvsM.startBattle(player1, player2);
             } else {
-                pooBkemon.initializateBattle(player1, player2);
-                cardLayout.show(contentPanel, "BATALLA");
-                fightsPanel.startBattle(player1, player2);
+                if (!battleStarted) {
+                    JOptionPane.showMessageDialog(this,
+                            "A " + player1 + " se le asigna Cruz.\nA " + player2 + " se le asigna Cara.",
+                            "Asignación de moneda", JOptionPane.INFORMATION_MESSAGE);
+                    int toss = pooBkemon.coinToss();
+                    String winner = (toss == 0) ? player1 : player2;
+                    String winnerSide = (toss == 0) ? "Cruz" : "Cara";
+                    JOptionPane.showMessageDialog(this,
+                            "¡" + winner + " ganó el lanzamiento de la moneda (" + winnerSide + ") y empieza la batalla!",
+                            "Resultado del sorteo", JOptionPane.INFORMATION_MESSAGE);
+                    String firstPlayer = winner;
+                    String secondPlayer = firstPlayer.equals(player1) ? player2 : player1;
+                    pooBkemon.initializateBattle(firstPlayer, secondPlayer);
+                    cardLayout.show(contentPanel, "BATALLA");
+                    fightsPanel.startBattle(firstPlayer, secondPlayer);
+                    battleStarted = true;
+                }
+                return;
             }
             isPvsMMode = false;
-
-        } catch (Exception e) {
+        } catch (POOBkemonException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al preparar la batalla: " + e.getMessage(),
                     "Error", JOptionPane.ERROR_MESSAGE);
             e.printStackTrace();
+            Log.record(e);
         }
     }
 

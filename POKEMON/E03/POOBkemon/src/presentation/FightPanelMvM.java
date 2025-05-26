@@ -324,6 +324,7 @@ public class FightPanelMvM extends FightsPanel {
                     mainGUI.pooBkemon = new POOBkemon();
                     mainGUI.pooBkemon.deserializateGame();
                     mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
+                    mainGUI.machineVsMachinePanel.resetMachineVsMachinePanel();
                 });
                 resultTimer.setRepeats(false);
                 resultTimer.start();

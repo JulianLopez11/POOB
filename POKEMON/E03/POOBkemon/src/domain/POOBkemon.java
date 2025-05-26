@@ -584,6 +584,12 @@ public class POOBkemon implements Serializable{
         }
     }
 
+    public int coinToss(){
+        Random random = new Random();
+        int result = random.nextInt(2);
+        return result;
+    }
+
     //------------------Serializate Game-------------------
     private void serializateGame(String fileName) {
         try {

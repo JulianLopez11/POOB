@@ -815,6 +815,7 @@ public class FightsPanel extends JPanel {
                 mainGUI.pooBkemon = new POOBkemon();
                 mainGUI.pooBkemon.deserializateGame();
                 mainGUI.cardLayout.show(mainGUI.contentPanel, "INICIO");
+                resetAllPanels();
             }
         }
     }
@@ -830,6 +831,7 @@ public class FightsPanel extends JPanel {
         if (mainGUI != null && mainGUI.pooBkemon != null) {
             mainGUI.pooBkemon.leaveGame();
         }
+        mainGUI.battleStarted = false;
     }
     /**
      * Pausa la batalla
@@ -904,7 +906,9 @@ public class FightsPanel extends JPanel {
         } catch (Exception e) {
             System.err.println("Error al resetear el juego: " + e.getMessage());
         }
-
+        mainGUI.trainersPanel.resetSelectionPanel();
+        mainGUI.pokemonSelectionPanel.resetSelectionPanel();
+        mainGUI.playerVsMachinePanel.resetPlayerVsMachinePanel();
         repaint();
     }
     /**

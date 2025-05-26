@@ -365,6 +365,16 @@ public class PlayerVsMachinePanel extends JPanel {
             e.printStackTrace();
         }
     }
+
+    public void resetPlayerVsMachinePanel() {
+        playerNameField.setText("");
+        selectedMachineType = null;
+        selectedCard = null;
+        startButton.setEnabled(false);
+        for (Component comp : machineCardsPanel.getComponents()) {
+            comp.repaint();
+        }
+    }
     
     /**
      * Obtiene el nombre del jugador ingresado
