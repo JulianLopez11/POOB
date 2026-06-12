@@ -138,6 +138,12 @@ A complete, playable game with the following features:
 
 ---
 
+## Authors
+
+- [@JulianLopez11](https://github.com/JulianLopez11)
+- [@sebasPuentes](https://github.com/sebasPuentes)
+
+---
 ## License
 
 Distributed under the MIT License. See `LICENSE` for more information.
